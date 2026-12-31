@@ -1,0 +1,52 @@
+/* Socle du site : données gardées dans le navigateur, et connexion directe à Google. Aucun serveur. */
+window.socle = (() => {
+  const KEY = 'mo-donnees', ID = window.CONFIG?.GOOGLE_ID || '', COL = ['items', 'cours', 'espaces'];
+  const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)) || {}; COL.forEach(c => { d[c] ??= {}; }); return d; } catch { return { items: {}, cours: {}, espaces: {} }; } };
+  const write = d => localStorage.setItem(KEY, JSON.stringify(d));
+  const subs = [], send = ([c, f]) => { const d = read()[c] || {}; f({ docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })), metadata: { fromCache: false } }); };
+  const fire = c => subs.filter(s => !c || s[0] === c).forEach(send);
+  addEventListener('storage', e => { if (e.key === KEY) fire(); });
+  const db = {
+    collection: c => ({ onSnapshot(f, err) { const s = [c, f]; subs.push(s); setTimeout(() => { try { send(s); } catch (e) { err?.(e); } }); } }),
+    doc(p) { const [c, id] = p.split('/'), edit = async fn => { const d = read(); fn(d[c]); write(d); fire(c); }; return { set: v => edit(o => { o[id] = v; }), delete: () => edit(o => { delete o[id]; }) }; }
+  };
+
+  /* Google : le jeton reste en mémoire, il disparaît quand on ferme la page */
+  const S = 'https://www.googleapis.com/auth/', NEED = { list_calendars: 'calendar.readonly', list_events: 'calendar.readonly', create_event: 'calendar.events', search_threads: 'gmail.readonly' }, tok = {};
+  let gis;
+  const load = () => gis ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { gis = null; no({ code: 'server_unavailable' }); }; document.head.append(s); });
+  const valid = k => tok[k] && tok[k].end > Date.now() + 6e4;
+  async function token(k) {
+    if (valid(k)) return tok[k].t; await load();
+    return new Promise((ok, no) => {
+      google.accounts.oauth2.initTokenClient({ client_id: ID, scope: S + k, include_granted_scopes: false,
+        callback(r) { if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, S + k)) return no({ code: 'approval_required' }); tok[k] = { t: r.access_token, end: Date.now() + r.expires_in * 1000 }; ok(tok[k].t); },
+        error_callback: () => no({ code: 'approval_required' }) }).requestAccessToken();
+    });
+  }
+  async function api(k, url, body) {
+    const t = await token(k); let r;
+    try { r = await fetch(url, { headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) }); } catch { throw { code: 'server_unavailable' }; }
+    if (r.status === 401) { delete tok[k]; throw { code: 'needs_reauth' }; } if (r.status === 429) throw { code: 'rate_limited' }; if (!r.ok) throw { code: 'tool_error' }; return r.json();
+  }
+  const CAL = 'https://www.googleapis.com/calendar/v3/', GM = 'https://gmail.googleapis.com/gmail/v1/users/me/messages', Q = o => new URLSearchParams(Object.entries(o).filter(e => e[1] !== undefined)), loc = s => new Date(s).toISOString();
+  const T = {
+    async list_calendars() { const r = await api(NEED.list_calendars, CAL + 'users/me/calendarList?maxResults=100'); return { calendars: (r.items || []).map(c => ({ id: c.id, summary: c.summaryOverride || c.summary, primary: c.primary })) }; },
+    async list_events(i) { const r = await api(NEED.list_events, `${CAL}calendars/${encodeURIComponent(i.calendarId)}/events?` + Q({ timeMin: loc(i.startTime), timeMax: loc(i.endTime), maxResults: i.pageSize, singleEvents: true, orderBy: 'startTime', pageToken: i.pageToken })); return { events: r.items || [], nextPageToken: r.nextPageToken }; },
+    create_event: i => api(NEED.create_event, CAL + 'calendars/primary/events', { summary: i.summary, start: { dateTime: loc(i.startTime) }, end: { dateTime: loc(i.endTime) }, reminders: { useDefault: false, overrides: i.overrideReminders } }),
+    async search_threads(i) {
+      const r = await api(NEED.search_threads, GM + '?' + Q({ q: i.query, maxResults: i.pageSize })), seen = new Set(), l = (r.messages || []).filter(m => !seen.has(m.threadId) && seen.add(m.threadId)), out = [];
+      for (let k = 0; k < l.length; k += 8) out.push(...await Promise.all(l.slice(k, k + 8).map(async m => { const d = await api(NEED.search_threads, `${GM}/${m.id}?format=metadata&metadataHeaders=Subject&metadataHeaders=From`), h = n => d.payload?.headers?.find(x => x.name.toLowerCase() === n)?.value || '', e = document.createElement('textarea'); e.innerHTML = d.snippet || ''; return { id: m.threadId, messages: [{ sender: h('from'), subject: h('subject'), snippet: e.value, date: new Date(+d.internalDate).toISOString() }] }; })));
+      return { threads: out };
+    }
+  };
+  const mcp = { async callTool(_, t, i) { if (!T[t]) throw { code: 'tool_error' }; return { payload: await T[t](i || {}) }; } };
+  if (ID) load().catch(() => {});
+
+  return {
+    google: !!ID, token: () => valid('calendar.readonly'),
+    use: async n => n === 'db' ? db : n === 'mcp' && ID ? mcp : null,
+    exporter() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'mon-organisation', ...read() }, null, 1)], { type: 'application/json' })); a.download = 'mon-organisation.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
+    async importer(f) { const j = JSON.parse(await f.text()); if (j?.app !== 'mon-organisation') throw 0; const d = read(); let n = 0; for (const c of COL) for (const [id, v] of Object.entries(j[c] || {})) if (v && typeof v === 'object' && !Array.isArray(v) && /^[\w.~:@+-]{1,200}$/.test(id) && id !== '__proto__') { d[c][id] = v; if (c === 'items') n++; } write(d); fire(); return n; }
+  };
+})();
