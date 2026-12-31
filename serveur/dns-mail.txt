@@ -1,0 +1,5 @@
+$ORIGIN ayabriksine.com.
+resend._domainkey.mail 1 IN TXT "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCkz28hJ54dytREfpOIcE8zl9BoNyBQNdjhek0A6LDvrmaipmp3YjB+L6r0BAfk0rq7bc0PpYngLDT7WMW/NGd73KU7dBqrkSzGGjDkupFbtPXn4A3m3mzqm8hYsgGYfH8on0RVitIY8OL9kccCJ5nJ4lk6ooPJjnM6A1btt4p9yQIDAQAB"
+rsend.mail 1 IN CNAME rsend-euw1.forge.rmta.net.
+send.mail 1 IN CNAME send.forge.rmta.net.
+_dmarc.mail 1 IN TXT "v=DMARC1; p=none;"
