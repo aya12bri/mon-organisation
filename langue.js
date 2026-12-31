@@ -277,6 +277,7 @@ Bureau|Office
 Couvert|Covered
 Soirée|Evening
 Habits|Clothes
+M'habiller|Dress up
 Maquillage|Make-up
 Chambre|Bedroom
 Mon personnage|My character
