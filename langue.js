@@ -596,6 +596,35 @@ Examen :|Exam:
 Revoir :|Review:
 Voilà ma voix.|This is my voice.
 Écris tes souhaits et coche-les quand ils se réalisent : une fleur s'ouvre. Ajoute tes photos, elles sont aussi au mur de ta chambre.|Write your wishes and tick them when they come true: a flower opens. Add your photos, they also hang on your bedroom wall.
+Lettre à moi-même|Letter to myself
+Une lettre à moi-même|A letter to myself
+L'écrire maintenant, la recevoir plus tard|Write it now, get it later
+Écris-la aujourd'hui.|Write it today.
+Elle t'attendra jusqu'à la fin de l'année.|It will wait for you until the end of the year.
+Écrire ma lettre|Write my letter
+Raconte où tu en es, ce que tu espères, ce que tu veux te rappeler.|Say where you are, what you hope for, what you want to remember.
+Tu la recevras par mail à la date choisie.|You'll get it by email on the date you choose.
+Ma lettre|My letter
+Chère moi du futur,|Dear future me,
+Cher moi du futur,|Dear future me,
+À moi, plus tard,|To me, later,
+Je veux la recevoir le|I want to get it on
+À cette adresse|At this address
+Sceller ma lettre|Seal my letter
+Choisis une adresse que tu garderas longtemps.|Pick an address you'll keep for a long time.
+La lettre reste sur le serveur du site jusqu'à son envoi, puis elle est effacée.|The letter stays on the site's server until it is sent, then it is erased.
+N'y mets pas de mot de passe.|Don't put any passwords in it.
+Mes lettres en route|My letters on their way
+Annuler la lettre|Cancel the letter
+À confirmer dans ton mail.|To confirm in your email.
+Je plie la lettre…|Folding the letter…
+Ta lettre est dans l'enveloppe|Your letter is in the envelope
+Dernière étape : ouvre le mail envoyé à|Last step: open the email sent to
+et clique sur « Confirmer » pour la sceller. Regarde aussi dans les spams.|and click “Confirm” to seal it. Check your spam folder too.
+Choisis une date entre demain et dans cinq ans.|Choose a date between tomorrow and five years from now.
+La lettre n'est pas partie. Elle est gardée ici, réessaie dans un moment.|The letter was not sent. It is kept here, try again in a moment.
+Lettre annulée et effacée.|Letter cancelled and erased.
+Écris-la aujourd'hui, elle arrive par mail à la date que tu choisis.|Write it today, it arrives by email on the date you choose.
 Mes souhaits|My wishes
 Écris un souhait. Le jour où il se réalise, coche-le et une fleur s'ouvre.|Write a wish. The day it comes true, tick it and a flower opens.
 Nouveau souhait|New wish
@@ -614,7 +643,7 @@ Photo accrochée.|Photo added.
 La photo n'est pas arrivée. Vérifie ta connexion.|The photo didn't arrive. Check your connection.
 `);
   const N = { tâche: 'task', étape: 'step', jour: 'day', chose: 'thing', séance: 'session', événement: 'event', proposition: 'suggestion', chapitre: 'chapter', date: 'date', mail: 'email', partie: 'part', 'nouvelle chose': 'new thing' }, n = (k, w) => k + ' ' + (N[w] || w) + (+k > 1 || +k === 0 ? 's' : ''), W = 'tâche|étape|jour|chose|séance|événement|proposition|chapitre|date|mail|partie';
-  const R = [[/^(.+) à (\d.*)$/, m => `${m[1]} at ${m[2]}`], [/^Réalisé le (.+)$/, m => `Came true on ${m[1]}`], [/^C'était pour le (.+)$/, m => `It was for ${m[1]}`], [/^Avant le (.+)$/, m => `Before ${m[1]}`], [/^(\d+) fleurs ouvertes sur (\d+)$/, m => `${m[1]} flowers open out of ${m[2]}`], [/^(\d+) sur (\d+) choses? faites? aujourd'hui$/, m => `${m[1]} of ${m[2]} done today`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^(\d+) sur (\d+) étapes?(?:\. Ensuite : (.+))?$/, m => `${m[1]} of ${n(m[2], 'étape')}${m[3] ? '. Next: ' + m[3] : ''}`],
+  const R = [[/^Arrive le (.+)$/, m => `Arrives on ${m[1]}`], [/^Rendez-vous le (.+)\.$/, m => `See you on ${m[1]}.`], [/^(.+) à (\d.*)$/, m => `${m[1]} at ${m[2]}`], [/^Réalisé le (.+)$/, m => `Came true on ${m[1]}`], [/^C'était pour le (.+)$/, m => `It was for ${m[1]}`], [/^Avant le (.+)$/, m => `Before ${m[1]}`], [/^(\d+) fleurs ouvertes sur (\d+)$/, m => `${m[1]} flowers open out of ${m[2]}`], [/^(\d+) sur (\d+) choses? faites? aujourd'hui$/, m => `${m[1]} of ${m[2]} done today`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^(\d+) sur (\d+) étapes?(?:\. Ensuite : (.+))?$/, m => `${m[1]} of ${n(m[2], 'étape')}${m[3] ? '. Next: ' + m[3] : ''}`],
     [new RegExp(`^(\\d+) (${W})s?$`), m => n(m[1], m[2])], [/^Dans (\d+) jours?$/, m => `In ${n(m[1], 'jour')}`], [/^(\d+) jours? de retard$/, m => `${n(m[1], 'jour')} late`], [/^(Aujourd'hui|Demain) à (.+)$/, m => `${t(m[1])} at ${m[2]}`], [/^Prévue à (.+)$/, m => `Planned at ${m[1]}`], [/^pas encore faite$/, () => 'not done yet'], [/^Pas faite (?:le )?(.+)$/, m => `Not done ${m[1] === 'hier' ? 'yesterday' : 'on ' + m[1]}`],
     [/^J-(\d+)$/, m => `D-${m[1]}`], [/^(\d+) en retard$/, m => `${m[1]} late`], [/^(\d+) tâches? en cours(, rien en retard)?([.,]?)$/, m => `${n(m[1], 'tâche')} in progress${m[2] ? ', nothing late' : ''}${m[3]}`], [/^La plus proche : (.+)$/, m => `Next up: ${m[1]}`], [/^Reprise (?:le )?(.+)$/, m => `Back ${m[1] === 'demain' ? 'tomorrow' : 'on ' + m[1]}`], [/^Terminer : (.+)$/, m => `Finish: ${m[1]}`], [/^Reporter à demain : (.+)$/, m => `Move to tomorrow: ${m[1]}`], [/^Lancer le chrono : (.+)$/, m => `Start the timer: ${m[1]}`],
     [/^(Bonjour|Bonsoir) (.+)$/, m => `${m[1] === 'Bonjour' ? 'Hello' : 'Good evening'} ${m[2]}`], [/^Bienvenue,? (.+?)\. Clique sur ton nom pour changer de personnage\.$/, m => `Welcome, ${m[1]}. Click your name to change character.`], [/^Bienvenue (.+)\.$/, m => `Welcome ${m[1]}.`], [/^Mes cours, (.+)$/, m => `My classes, ${m[1]}`], [/^jusqu'à (.+)$/, m => `until ${m[1]}`], [/^Alarme : (.+)$/, m => `Alarm: ${m[1]}`], [/^alarme (.+)$/, m => `alarm ${m[1]}`],

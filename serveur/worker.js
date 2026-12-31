@@ -17,6 +17,7 @@ function propre(b) {
   let tz = 'Europe/Paris'; try { if (typeof b?.tz === 'string' && b.tz.length < 60) { new Intl.DateTimeFormat('fr', { timeZone: b.tz }); tz = b.tz; } } catch {}
   return { dates: JSON.stringify(dates), jours: JSON.stringify(jours), tz, lang: b?.lang === 'en' ? 'en' : 'fr' };
 }
+const bonMail = e => e.length <= 200 && /^[^\s@<>"',;:\\()[\]]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(e);
 /* +1 au compteur du jour ; rend faux si la limite est dépassée */
 async function compte(env, k, max) {
   const j = utc(); const r = await env.DB.prepare('INSERT INTO compteurs (k,n,jour) VALUES (?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN jour=?2 THEN n+1 ELSE 1 END, jour=?2 RETURNING n').bind(k, j).first();
@@ -46,13 +47,21 @@ export default {
         return page("C'est confirmé", `<p>Tu recevras un mail avant chaque date importante. Tu peux arrêter quand tu veux, en un clic.</p><a class="b" href="${env.SITE}">Retour au site</a>`);
       }
       if (P === '/arreter') {
-        if (q.method === 'GET') return page('Arrêter les rappels', `<p>Ton adresse et tes dates seront effacées du serveur.</p><form method="post" action="/arreter?j=${esc(j)}"><button>Arrêter et effacer / Stop and erase</button></form>`);
+        if (q.method === 'GET') return page('Arrêter les rappels', `<p>Tes rappels, ton adresse et tes dates seront effacés du serveur. Une lettre à toi-même déjà scellée reste prévue.</p><form method="post" action="/arreter?j=${esc(j)}"><button>Arrêter et effacer / Stop and erase</button></form>`);
         await env.DB.prepare('DELETE FROM abonnes WHERE stop=?').bind(j).run(); return page("C'est arrêté", '<p>Tu ne recevras plus de mail, et tes informations sont effacées.</p>');
+      }
+      /* lettre à soi-même : le lien reçu par mail sert à confirmer et à annuler */
+      if (P === '/lettre-ok' || P === '/lettre-stop') {
+        const oui = P === '/lettre-ok', h = await sha(j), a = await env.DB.prepare('SELECT d,lang,ok FROM lettres WHERE jeton=?').bind(h).first(), en = a?.lang === 'en';
+        if (!a) return page('Lettre introuvable / Letter not found', '<p>Elle a déjà été envoyée ou annulée.</p><p lang="en">It was already sent or cancelled.</p>', 404);
+        if (q.method === 'GET') return page(oui ? en ? 'Seal my letter' : 'Sceller ma lettre' : en ? 'Cancel my letter' : 'Annuler ma lettre', `<p>${oui ? en ? 'It will reach you on ' : 'Elle arrivera le ' : en ? 'It will be erased. It was due on ' : 'Elle sera effacée. Elle devait arriver le '}${beau(a.d, en)} ${a.d.slice(0, 4)}.</p><form method="post" action="${P}?j=${esc(j)}"><button>${oui ? en ? 'I confirm' : 'Je confirme' : en ? 'Cancel and erase' : 'Annuler et effacer'}</button></form>`);
+        await env.DB.prepare(oui ? 'UPDATE lettres SET ok=1 WHERE jeton=?' : 'DELETE FROM lettres WHERE jeton=?').bind(h).run();
+        return page(oui ? en ? 'Letter sealed' : 'Lettre scellée' : en ? 'Letter erased' : 'Lettre effacée', oui ? `<p>${en ? 'See you on ' : 'Rendez-vous le '}${beau(a.d, en)} ${a.d.slice(0, 4)}.</p><a class="b" href="${env.SITE}">${en ? 'Back to the site' : 'Retour au site'}</a>` : '');
       }
       if (q.headers.get('Origin') !== env.SITE) return J({ e: 'origine' }, 403);
       const brut = q.method === 'GET' || q.method === 'DELETE' ? '' : await q.text(); if (brut.length > 40000) return J({ e: 'trop long' }, 413); let b = {}; try { b = brut ? JSON.parse(brut) : {}; } catch { return J({ e: 'format' }, 400); }
       if (P === '/inscrire' && q.method === 'POST') {
-        const email = String(b.email || '').trim().toLowerCase(); if (email.length > 200 || !/^[^\s@<>"',;:\\()[\]]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email)) return J({ e: 'email' }, 400); if (b.site) return J({ ok: 1, cle: alea() });
+        const email = String(b.email || '').trim().toLowerCase(); if (!bonMail(email)) return J({ e: 'email' }, 400); if (b.site) return J({ ok: 1, cle: alea() });
         const ip = q.headers.get('CF-Connecting-IP') || ''; if (!await compte(env, 'ip' + await sha(utc() + ip + env.RESEND_API_KEY), 6) || !await compte(env, 'em' + await sha(utc() + email), 3) || !await compte(env, 'confirmations', 40)) return J({ e: 'attendre' }, 429);
         const cle = alea(), jeton = alea(), c = propre(b);
         await env.DB.prepare('INSERT INTO abonnes (cle,email,jeton,stop,dates,jours,tz,lang,cree) VALUES (?,?,?,?,?,?,?,?,?)').bind(await sha(cle), email, await sha(jeton), alea(), c.dates, c.jours, c.tz, c.lang, Date.now()).run();
@@ -60,7 +69,19 @@ export default {
         if (!await (en ? mail(env, email, 'Confirm your reminders', `<h1 style="font-size:20px;margin:0 0 8px">Confirm your reminders</h1><p>Someone asked for email reminders for this address on My organiser.</p>${bouton(l, 'Confirm')}<p style="font-size:13px;color:#7d6468">Not you? Ignore this email: nothing will be sent, and your address will be erased in two days.</p>`, `Confirm your reminders: ${l}\n\nNot you? Ignore this email.`, '', true) : mail(env, email, 'Confirme tes rappels', `<h1 style="font-size:20px;margin:0 0 8px">Confirme tes rappels</h1><p>Quelqu'un a demandé des rappels par mail pour cette adresse sur Mon organisation.</p>${bouton(l, 'Confirmer')}<p style="font-size:13px;color:#7d6468">Ce n'est pas toi ? Ignore ce mail : rien ne sera envoyé, et ton adresse sera effacée dans deux jours.</p>`, `Confirme tes rappels : ${l}\n\nCe n'est pas toi ? Ignore ce mail.`))) { await env.DB.prepare('DELETE FROM abonnes WHERE cle=?').bind(await sha(cle)).run(); return J({ e: 'envoi' }, 503); }
         return J({ ok: 1, cle });
       }
+      if (P === '/lettre' && q.method === 'POST') {
+        const email = String(b.email || '').trim().toLowerCase(), texte = typeof b.texte === 'string' ? b.texte.trim().slice(0, 6000) : '', { tz, lang } = propre(b), en = lang === 'en', auj = ici(tz).jour;
+        if (!bonMail(email)) return J({ e: 'email' }, 400); if (b.site) return J({ ok: 0, cle: alea() }); if (texte.length < 2) return J({ e: 'texte' }, 400); if (!isDate(b.d) || ecart(auj, b.d) < 1 || ecart(auj, b.d) > 1830) return J({ e: 'date' }, 400);
+        if (!await compte(env, 'ip' + await sha(utc() + (q.headers.get('CF-Connecting-IP') || '') + env.RESEND_API_KEY), 6) || !await compte(env, 'le' + await sha(utc() + email), 3) || !await compte(env, 'confirmations', 40)) return J({ e: 'attendre' }, 429);
+        if ((await env.DB.prepare('SELECT count(*) AS n FROM lettres WHERE email=?').bind(email).first()).n >= 10) return J({ e: 'attendre' }, 429);
+        const moi = (q.headers.get('Authorization') || '').replace(/^Bearer /, ''), sur = moi && await env.DB.prepare('SELECT 1 AS x FROM abonnes WHERE cle=? AND email=? AND ok=1').bind(await sha(moi), email).first() ? 1 : 0, cle = alea(), jeton = alea(), hc = await sha(cle);
+        await env.DB.prepare('INSERT INTO lettres (cle,email,texte,d,tz,lang,jeton,ok,cree) VALUES (?,?,?,?,?,?,?,?,?)').bind(hc, email, texte, b.d, tz, lang, await sha(jeton), sur, Date.now()).run();
+        const l = `${env.ICI}/lettre-ok?j=${jeton}`, x = `${env.ICI}/lettre-stop?j=${jeton}`, le = beau(b.d, en) + ' ' + b.d.slice(0, 4), T = sur ? en ? 'Your letter is sealed' : 'Ta lettre est scellée' : en ? 'Confirm your letter' : 'Confirme ta lettre', p = sur ? en ? `It will reach you on ${le}.` : `Elle arrivera le ${le}.` : en ? `Someone wrote a letter to be sent to this address on ${le}. Confirm to seal it.` : `Quelqu'un a écrit une lettre à envoyer à cette adresse le ${le}. Confirme pour la sceller.`;
+        if (!await mail(env, email, T, `<h1 style="font-size:20px;margin:0 0 8px">${T}</h1><p>${p}</p>${sur ? '' : bouton(l, en ? 'Confirm' : 'Confirmer')}<p style="font-size:13px;color:#7d6468">${sur ? en ? 'Keep this email if you may want to ' : 'Garde ce mail si tu veux pouvoir ' : en ? 'Not you? Ignore this email: the letter is erased in two days. You can also ' : "Ce n'est pas toi ? Ignore ce mail : la lettre sera effacée dans deux jours. Tu peux aussi "}<a href="${x}" style="color:#7d6468">${en ? 'cancel the letter' : 'annuler la lettre'}</a>.</p>`, `${T}\n${p}\n${sur ? '' : l + '\n'}\n${en ? 'Cancel the letter:' : 'Annuler la lettre :'} ${x}`, '', en)) { await env.DB.prepare('DELETE FROM lettres WHERE cle=?').bind(hc).run(); return J({ e: 'envoi' }, 503); }
+        return J({ ok: sur, cle });
+      }
       const cle = (q.headers.get('Authorization') || '').replace(/^Bearer /, ''); if (!/^[0-9a-f]{48}$/.test(cle)) return J({ e: 'cle' }, 401); const h = await sha(cle);
+      if (P === '/lettre') { if (q.method === 'DELETE') { await env.DB.prepare('DELETE FROM lettres WHERE cle=?').bind(h).run(); return J({ ok: 1 }); } const r = await env.DB.prepare('SELECT ok,d FROM lettres WHERE cle=?').bind(h).first(); return r ? J(r) : J({ e: 'inconnu' }, 404); }
       if (P === '/moi') {
         if (q.method === 'DELETE') { await env.DB.prepare('DELETE FROM abonnes WHERE cle=?').bind(h).run(); return J({ ok: 1 }); }
         if (q.method === 'PUT') { const c = propre(b), r = await env.DB.prepare('UPDATE abonnes SET dates=?,jours=?,tz=?,lang=? WHERE cle=? RETURNING ok').bind(c.dates, c.jours, c.tz, c.lang, h).first(); return r ? J({ ok: r.ok }) : J({ e: 'inconnu' }, 404); }
@@ -70,7 +91,7 @@ export default {
     } catch (e) { console.log('erreur', e?.message); return J({ e: 'serveur' }, 500); }
   },
   async scheduled(_, env) {
-    await env.DB.batch([env.DB.prepare('DELETE FROM abonnes WHERE ok=0 AND cree<?').bind(Date.now() - 2 * JOUR), env.DB.prepare('DELETE FROM compteurs WHERE jour<?').bind(utc())]);
+    await env.DB.batch([env.DB.prepare('DELETE FROM abonnes WHERE ok=0 AND cree<?').bind(Date.now() - 2 * JOUR), env.DB.prepare('DELETE FROM lettres WHERE ok=0 AND cree<?').bind(Date.now() - 2 * JOUR), env.DB.prepare('DELETE FROM compteurs WHERE jour<?').bind(utc())]);
     const { results } = await env.DB.prepare('SELECT cle,email,stop,dates,jours,tz,lang,fait FROM abonnes WHERE ok=1 AND fait<? ORDER BY fait LIMIT 400').bind(new Date(Date.now() + 14 * 36e5).toISOString().slice(0, 10)).all(); let n = 0;
     for (const a of results) {
       const T = ici(a.tz); if (T.h < 8 || T.h > 21 || a.fait >= T.jour) continue; const J = JSON.parse(a.jours);
@@ -81,6 +102,13 @@ export default {
         n++; if (!ok) continue;
       }
       await env.DB.prepare('UPDATE abonnes SET fait=? WHERE cle=?').bind(T.jour, a.cle).run();
+    }
+    /* lettres arrivées à leur date : envoyées une fois, puis effacées */
+    const L = (await env.DB.prepare('SELECT * FROM lettres WHERE ok=1 AND d<=? ORDER BY d LIMIT 60').bind(new Date(Date.now() + 14 * 36e5).toISOString().slice(0, 10)).all()).results;
+    for (const a of L) {
+      const T = ici(a.tz); if (a.d > T.jour || a.d === T.jour && T.h < 8) continue; if (n >= 40) break; n++;
+      const en = a.lang === 'en', du = ici(a.tz, new Date(a.cree)).jour, le = beau(du, en) + ' ' + du.slice(0, 4), S = en ? `A letter from you, written on ${le}` : `Une lettre de toi, écrite le ${le}`;
+      if (await mail(env, a.email, S, `<p style="font-size:13px;color:#7d6468;margin:0 0 14px">${S}</p><div style="font:17px/1.7 Georgia,serif;white-space:pre-wrap">${esc(a.texte)}</div>${bouton(env.SITE + '/#vision', en ? 'Write the next one' : 'Écrire la prochaine')}`, S + '\n\n' + a.texte, '', en)) await env.DB.prepare('DELETE FROM lettres WHERE cle=?').bind(a.cle).run();
     }
   }
 };
