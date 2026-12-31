@@ -1,0 +1,11 @@
+{
+  "name": "rappels-organisation",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "rappels.ayabriksine.com", "custom_domain": true }],
+  // toutes les heures : chaque personne reçoit son mail vers 8 h, à son heure à elle
+  "triggers": { "crons": ["5 * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "rappels-organisation", "database_id": "A_REMPLIR" }],
+  "vars": { "SITE": "https://organisation.ayabriksine.com", "ICI": "https://rappels.ayabriksine.com", "DE": "Mon organisation <rappels@mail.ayabriksine.com>", "MAX_JOUR": "95" }
+  // Secret à ajouter dans Cloudflare, jamais dans ce dépôt : RESEND_API_KEY
+}
