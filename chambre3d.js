@@ -158,7 +158,7 @@ window.Room = function (cv, tags, api) {
   function person(A, id) {
     if (A.want === id) return; A.want = id; if (!id) { A.P = null; A.g.visible = false; dirty = true; wake(); return; }
     window.Humain(T, 'perso/' + id + '.bin').then(h => {
-      if (A.want !== id) return; A.g.traverse(o => { if (o.isSkinnedMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose(); } }); while (A.g.children.length) A.g.remove(A.g.children[0]); under(A.g, 1.3, 1.3, 0, 0, .075, .75); h.root.scale.setScalar(1.88); A.g.add(h.root); A.at.y = (id[0] === 'h' ? 1.83 : 1.75) * 1.88 + .3; A.P = h; if (A === A2) A.wave = 1.8; look(); dirty = true; wake();
+      if (A.want !== id) return; A.g.traverse(o => { if (o.isSkinnedMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.normalMap?.dispose(); o.material.dispose(); } }); while (A.g.children.length) A.g.remove(A.g.children[0]); under(A.g, 1.3, 1.3, 0, 0, .075, .75); h.root.scale.setScalar(1.88); A.g.add(h.root); if (A === A1) h.style(A.st); A.at.y = (id[0] === 'h' ? 1.83 : 1.75) * 1.88 + .3; A.P = h; if (A === A2) A.wave = 1.8; look(); dirty = true; wake();
     }).catch(() => { if (A.want !== id) return; A.want = ''; if (A === A1) api.fail?.(); });
   }
   function animal(k) {
@@ -219,9 +219,9 @@ window.Room = function (cv, tags, api) {
 
   /* caméra */
   let W = 0, H = 0, dist = 26, ox = 0, oy = 0, az = 0, el = 0, taz = 0, tel = 0, on = false, raf = 0, last = 0, t = 0, hov = null, drag = null, dirty = true;
-  let zoom = false, wide = false, z = 0, gx = 0, gy = 0;
+  let zoom = false, near = false, zn = 0, wide = false, z = 0, gx = 0, gy = 0;
   const C0 = new T.Vector3(-.1, 1.75, -.1), C = C0.clone(), F = new T.Vector3(), v = new T.Vector3(), corners = []; for (const x of [-5, 5.1]) for (const y of [0, 4]) for (const q of [-4, 3.6]) if (!(x > 0 && q > 0) && !(x < 0 && q > 0 && y > 0)) corners.push(new T.Vector3(x, y, q)); corners.push(new T.Vector3(-5, 1.6, 4.7), new T.Vector3(5.9, 4.3, -4), new T.Vector3(2.4, 0, 3.2));
-  const aim = () => { const a = PI / 4 + az, e = .56 + el - .36 * z; const D = dist * (1 - z * .6); cam.position.set(C.x + D * Math.cos(e) * Math.sin(a), C.y + D * Math.sin(e), C.z + D * Math.cos(e) * Math.cos(a)); cam.lookAt(C); cam.updateMatrixWorld(); };
+  const aim = () => { const a = PI / 4 + az, e = .56 + el - .36 * z; const D = dist * (1 - z * .6 - zn * .27); cam.position.set(C.x + D * Math.cos(e) * Math.sin(a), C.y + D * Math.sin(e), C.z + D * Math.cos(e) * Math.cos(a)); cam.lookAt(C); cam.updateMatrixWorld(); };
   function fit() {
     measure(); W = innerWidth; H = innerHeight; if (!W || !H) return; R.setSize(W, H, false); cam.aspect = W / H; cam.clearViewOffset(); cam.updateProjectionMatrix();
     const sm = W <= 860, r = sm ? { l: 6, r: W - 6, t: 128, b: H * .5 } : { l: wide ? 24 : 456, r: W - 10, t: 74, b: H - 70 }, a0 = az, e0 = el, z0 = z; az = el = z = 0; C.copy(C0); let b;
@@ -230,7 +230,7 @@ window.Room = function (cv, tags, api) {
   }
   const spot = (b, x, y) => { b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; };
   function frame() {
-    F.set(av.position.x, O.av.at.y * .5, av.position.z); C.lerpVectors(C0, F, z); const vx = ox + (gx - ox) * z, vy = oy + (gy - oy) * z; cam.setViewOffset(W, H, -vx, -vy, W, H); aim(); body.scale.y = .62 + .025 * Math.sin(t * 1.6); if (O.globe) O.globe.rotation.y = t * .25; leaves.forEach((l, i) => l.rotation.z = Math.sin(t * .8 + i) * .02);
+    F.set(av.position.x, O.av.at.y * (.5 + .31 * zn), av.position.z); C.lerpVectors(C0, F, z); const vx = ox + (gx - ox) * z, vy = oy + (gy - oy) * z; cam.setViewOffset(W, H, -vx, -vy, W, H); aim(); body.scale.y = .62 + .025 * Math.sin(t * 1.6); if (O.globe) O.globe.rotation.y = t * .25; leaves.forEach((l, i) => l.rotation.z = Math.sin(t * .8 + i) * .02);
     for (const k in NAMES) { const o = O[k], w = hov === k ? .14 : 0; o.up += (w - o.up) * (calm ? 1 : .2); o.g.position.y = o.up; }
     const wet = sea === 'automne', sp = { printemps: .035, ete: .012, automne: .05, hiver: .045 }[sea], n = sea === 'ete' ? 50 : N;
     for (let i = 0; i < N; i++) { const s = sd[i], y = 5 - ((s[1] + t * sp * 1.4 * (.6 + s[3])) % 1) * 7, sw = Math.sin(t * .7 + s[3] * 9) * (wet || sea === 'printemps' ? .3 : .12); pos[i * 3] = -3.5 + s[0] * 9.5 + sw; pos[i * 3 + 1] = i < n ? y : -99; pos[i * 3 + 2] = -6.1 + s[2] * 1.6; } pg.attributes.position.needsUpdate = true;
@@ -242,7 +242,7 @@ window.Room = function (cv, tags, api) {
   }
   function loop(ms) {
     raf = 0; if (!on || document.hidden) return; const dt = ms - last;
-    if (dt > 30) { last = ms; const mv = Math.abs(taz - az) + Math.abs(tel - el) > .0005; az += (taz - az) * .12; el += (tel - el) * .12; const mz = Math.abs((zoom ? 1 : 0) - z) > .002; z = calm ? (zoom ? 1 : 0) : z + ((zoom ? 1 : 0) - z) * .09; if (!calm) t += Math.min(.05, dt / 1000); live(Math.min(.05, dt / 1000)); if (!calm || mv || mz || dirty) { frame(); dirty = false; } }
+    if (dt > 30) { last = ms; const mv = Math.abs(taz - az) + Math.abs(tel - el) > .0005; az += (taz - az) * .12; el += (tel - el) * .12; const mz = Math.abs((zoom ? 1 : 0) - z) > .002; z = calm ? (zoom ? 1 : 0) : z + ((zoom ? 1 : 0) - z) * .09; const nn = near && zoom ? 1 : 0, mn = Math.abs(nn - zn) > .002; zn = calm ? nn : zn + (nn - zn) * .12; if (mn) dirty = true; if (!calm) t += Math.min(.05, dt / 1000); live(Math.min(.05, dt / 1000)); if (!calm || mv || mz || dirty) { frame(); dirty = false; } }
     raf = requestAnimationFrame(loop);
   }
   const wake = () => { if (on && !raf) raf = requestAnimationFrame(loop); };
@@ -261,11 +261,12 @@ window.Room = function (cv, tags, api) {
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); on = false; api.lost?.(); });
 
   return {
-    dress(a) { person(A1, a.p); if (a.room !== style) { style = a.room; const g = style === 'girly'; CD.visible = !g; GD.visible = g; for (const [m, b, q] of TH) { const c = g ? q : style === 'bleu' ? q.b || { color: BL[q.color] } : {}; m.color.copy(c.rgb ? new T.Color(...c.rgb) : c.color ? col(c.color) : b.color); if (b.map) m.map = c.map || b.map; } } if (a.pet !== petKind || !this.pk) animal(a.pet); this.pk = 1; look(); R.shadowMap.needsUpdate = true; measure(); dirty = true; wake(); },
+    dress(a) { const k = JSON.stringify(a.st || {}); if (k !== A1.sk) { A1.sk = k; A1.st = a.st; if (A1.want === a.p) A1.P?.style(a.st); } person(A1, a.p); if (a.room !== style) { style = a.room; const g = style === 'girly'; CD.visible = !g; GD.visible = g; for (const [m, b, q] of TH) { const c = g ? q : style === 'bleu' ? q.b || { color: BL[q.color] } : {}; m.color.copy(c.rgb ? new T.Color(...c.rgb) : c.color ? col(c.color) : b.color); if (b.map) m.map = c.map || b.map; } } if (a.pet !== petKind || !this.pk) animal(a.pet); this.pk = 1; look(); R.shadowMap.needsUpdate = true; measure(); dirty = true; wake(); },
     calm(v) { calm = v; dirty = true; wake(); },
     wave() { A1.wave = 1.8; wake(); },
     duo(p, name) { person(A2, p || ''); const b = TB.av2; if (b) { b.hidden = !p; b.textContent = name || ''; b.setAttribute('aria-label', 'Où en est ' + (name || '')); measure(); dirty = true; } },
     mode(zm, wd) { if (zm !== zoom) { zoom = zm; if (zm) A1.wave = 1.8; } if (wd !== wide) { wide = wd; if (on) fit(); } dirty = true; wake(); },
+    near(v) { near = !!v; wake(); },
     show(v) { if (v === on) return; on = v; if (v) { fit(); look(); wake(); } },
     set(info, s) {
       if (s !== sea || !this.ok) { sea = s; look(); this.ok = true; } dirty = true;
