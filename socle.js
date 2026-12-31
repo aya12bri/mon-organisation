@@ -1,7 +1,7 @@
 /* Socle du site : données gardées dans le navigateur, et connexion directe à Google. Aucun serveur. */
 window.socle = (() => {
-  const KEY = 'mo-donnees', ID = window.CONFIG?.GOOGLE_ID || '', COL = ['items', 'cours', 'espaces', 'buts'];
-  const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)) || {}; COL.forEach(c => { d[c] ??= {}; }); return d; } catch { return { items: {}, cours: {}, espaces: {}, buts: {} }; } };
+  const KEY = 'mo-donnees', ID = window.CONFIG?.GOOGLE_ID || '', COL = ['items', 'cours', 'espaces', 'buts', 'formations', 'visions'];
+  const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)) || {}; COL.forEach(c => { d[c] ??= {}; }); return d; } catch { return { items: {}, cours: {}, espaces: {}, buts: {}, formations: {}, visions: {} }; } };
   const write = d => localStorage.setItem(KEY, JSON.stringify(d));
   const subs = [], send = ([c, f]) => { const d = read()[c] || {}; f({ docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })), metadata: { fromCache: false } }); };
   const fire = c => subs.filter(s => !c || s[0] === c).forEach(send);
@@ -10,6 +10,11 @@ window.socle = (() => {
     collection: c => ({ onSnapshot(f, err) { const s = [c, f]; subs.push(s); setTimeout(() => { try { send(s); } catch (e) { err?.(e); } }); } }),
     doc(p) { const [c, id] = p.split('/'), edit = async fn => { const d = read(); fn(d[c]); write(d); fire(c); }; return { set: v => edit(o => { o[id] = v; }), delete: () => edit(o => { delete o[id]; }) }; }
   };
+
+  /* photos du tableau de vision : gardées à part, elles sont trop lourdes pour localStorage */
+  let idb; const base = () => idb ??= new Promise((ok, no) => { const r = indexedDB.open('mo-images', 1); r.onupgradeneeded = () => r.result.createObjectStore('i'); r.onsuccess = () => ok(r.result); r.onerror = () => { idb = null; no(r.error); }; });
+  const im = async (m, ...a) => { const d = await base(); return new Promise((ok, no) => { const t = d.transaction('i', m === 'get' || m === 'getAllKeys' ? 'readonly' : 'readwrite'), r = t.objectStore('i')[m](...a); if (m === 'get' || m === 'getAllKeys') r.onsuccess = () => ok(r.result); else t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); }); };
+  const images = { get: id => im('get', id), put: (id, b) => im('put', b, id), del: id => im('delete', id), keys: () => im('getAllKeys') };
 
   /* Google : le jeton reste en mémoire, il disparaît quand on ferme la page */
   const S = 'https://www.googleapis.com/auth/', NEED = { list_calendars: 'calendar.readonly', list_events: 'calendar.readonly', create_event: 'calendar.events', update_event: 'calendar.events', search_threads: 'gmail.readonly' }, tok = {};
@@ -48,7 +53,8 @@ window.socle = (() => {
   return {
     google: !!ID, token: () => valid('calendar.readonly'),
     use: async n => n === 'db' ? db : n === 'mcp' && ID ? mcp : null,
-    exporter() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'mon-organisation', ...read() }, null, 1)], { type: 'application/json' })); a.download = 'mon-organisation.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
-    async importer(f) { const j = JSON.parse(await f.text()); if (j?.app !== 'mon-organisation') throw 0; const d = read(); let n = 0; for (const c of COL) for (const [id, v] of Object.entries(j[c] || {})) if (v && typeof v === 'object' && !Array.isArray(v) && /^[\w.~:@+-]{1,200}$/.test(id) && id !== '__proto__') { d[c][id] = v; if (c === 'items') n++; } write(d); fire(); return n; }
+    images,
+    async exporter() { const photos = {}; try { for (const k of await images.keys()) { const b = await images.get(k); photos[k] = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); } } catch {} const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'mon-organisation', ...read(), photos }, null, 1)], { type: 'application/json' })); a.download = 'mon-organisation.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); },
+    async importer(f) { const j = JSON.parse(await f.text()); if (j?.app !== 'mon-organisation') throw 0; const d = read(); let n = 0; for (const c of COL) for (const [id, v] of Object.entries(j[c] || {})) if (v && typeof v === 'object' && !Array.isArray(v) && /^[\w.~:@+-]{1,200}$/.test(id) && id !== '__proto__') { d[c][id] = v; if (c === 'items') n++; } for (const [k, u] of Object.entries(j.photos || {})) { const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(u); if (m && /^\w{1,60}$/.test(k)) await images.put(k, new Blob([Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))], { type: m[1] })); } write(d); fire(); return n; }
   };
 })();
