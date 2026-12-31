@@ -1,7 +1,7 @@
 /* Socle du site : données gardées dans le navigateur, et connexion directe à Google. Aucun serveur. */
 window.socle = (() => {
-  const KEY = 'mo-donnees', ID = window.CONFIG?.GOOGLE_ID || '', COL = ['items', 'cours', 'espaces'];
-  const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)) || {}; COL.forEach(c => { d[c] ??= {}; }); return d; } catch { return { items: {}, cours: {}, espaces: {} }; } };
+  const KEY = 'mo-donnees', ID = window.CONFIG?.GOOGLE_ID || '', COL = ['items', 'cours', 'espaces', 'buts'];
+  const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)) || {}; COL.forEach(c => { d[c] ??= {}; }); return d; } catch { return { items: {}, cours: {}, espaces: {}, buts: {} }; } };
   const write = d => localStorage.setItem(KEY, JSON.stringify(d));
   const subs = [], send = ([c, f]) => { const d = read()[c] || {}; f({ docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })), metadata: { fromCache: false } }); };
   const fire = c => subs.filter(s => !c || s[0] === c).forEach(send);

@@ -19,4 +19,6 @@ python -m http.server 8000
 
 ## Crédits
 
+Voix française : Siwis (CC BY 4.0, https://datashare.is.ed.ac.uk/handle/10283/2353) avec Piper (MIT), téléchargée par le navigateur depuis Hugging Face quand la personne le demande.
+
 Personnages : VALID avatars, licence MIT (`perso/licence.txt`). 3D : three.js, licence MIT.
