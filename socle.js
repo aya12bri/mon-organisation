@@ -12,7 +12,7 @@ window.socle = (() => {
   };
 
   /* Google : le jeton reste en mémoire, il disparaît quand on ferme la page */
-  const S = 'https://www.googleapis.com/auth/', NEED = { list_calendars: 'calendar.readonly', list_events: 'calendar.readonly', create_event: 'calendar.events', search_threads: 'gmail.readonly' }, tok = {};
+  const S = 'https://www.googleapis.com/auth/', NEED = { list_calendars: 'calendar.readonly', list_events: 'calendar.readonly', create_event: 'calendar.events', update_event: 'calendar.events', search_threads: 'gmail.readonly' }, tok = {};
   let gis;
   const load = () => gis ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { gis = null; no({ code: 'server_unavailable' }); }; document.head.append(s); });
   const valid = k => tok[k] && tok[k].end > Date.now() + 6e4;
@@ -24,16 +24,18 @@ window.socle = (() => {
         error_callback: () => no({ code: 'approval_required' }) }).requestAccessToken();
     });
   }
-  async function api(k, url, body) {
+  async function api(k, url, body, method) {
     const t = await token(k); let r;
-    try { r = await fetch(url, { headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) }); } catch { throw { code: 'server_unavailable' }; }
-    if (r.status === 401) { delete tok[k]; throw { code: 'needs_reauth' }; } if (r.status === 429) throw { code: 'rate_limited' }; if (!r.ok) throw { code: 'tool_error' }; return r.json();
+    try { r = await fetch(url, { headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { method: method || 'POST', body: JSON.stringify(body) } : {}) }); } catch { throw { code: 'server_unavailable' }; }
+    if (r.status === 401) { delete tok[k]; throw { code: 'needs_reauth' }; } if (r.status === 429) throw { code: 'rate_limited' }; if (!r.ok) throw { code: 'tool_error', status: r.status }; return r.json();
   }
   const CAL = 'https://www.googleapis.com/calendar/v3/', GM = 'https://gmail.googleapis.com/gmail/v1/users/me/messages', Q = o => new URLSearchParams(Object.entries(o).filter(e => e[1] !== undefined)), loc = s => new Date(s).toISOString();
+  const EV = i => ({ summary: i.summary, status: 'confirmed', start: { dateTime: loc(i.startTime) }, end: { dateTime: loc(i.endTime) }, reminders: { useDefault: false, overrides: i.overrideReminders } });
   const T = {
     async list_calendars() { const r = await api(NEED.list_calendars, CAL + 'users/me/calendarList?maxResults=100'); return { calendars: (r.items || []).map(c => ({ id: c.id, summary: c.summaryOverride || c.summary, primary: c.primary })) }; },
     async list_events(i) { const r = await api(NEED.list_events, `${CAL}calendars/${encodeURIComponent(i.calendarId)}/events?` + Q({ timeMin: loc(i.startTime), timeMax: loc(i.endTime), maxResults: i.pageSize, singleEvents: true, orderBy: 'startTime', pageToken: i.pageToken })); return { events: r.items || [], nextPageToken: r.nextPageToken }; },
-    create_event: i => api(NEED.create_event, CAL + 'calendars/primary/events', { summary: i.summary, start: { dateTime: loc(i.startTime) }, end: { dateTime: loc(i.endTime) }, reminders: { useDefault: false, overrides: i.overrideReminders } }),
+    create_event: i => api(NEED.create_event, CAL + 'calendars/primary/events', EV(i)),
+    async update_event(i) { try { return await api(NEED.update_event, CAL + 'calendars/primary/events/' + encodeURIComponent(i.eventId), EV(i), 'PATCH'); } catch (e) { if (e.status === 404 || e.status === 410) return T.create_event(i); throw e; } },
     async search_threads(i) {
       const r = await api(NEED.search_threads, GM + '?' + Q({ q: i.query, maxResults: i.pageSize })), seen = new Set(), l = (r.messages || []).filter(m => !seen.has(m.threadId) && seen.add(m.threadId)), out = [];
       for (let k = 0; k < l.length; k += 8) out.push(...await Promise.all(l.slice(k, k + 8).map(async m => { const d = await api(NEED.search_threads, `${GM}/${m.id}?format=metadata&metadataHeaders=Subject&metadataHeaders=From`), h = n => d.payload?.headers?.find(x => x.name.toLowerCase() === n)?.value || '', e = document.createElement('textarea'); e.innerHTML = d.snippet || ''; return { id: m.threadId, messages: [{ sender: h('from'), subject: h('subject'), snippet: e.value, date: new Date(+d.internalDate).toISOString() }] }; })));
