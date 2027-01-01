@@ -175,6 +175,78 @@ La copie est bloquée ici. Utilise le carré à scanner.|Copying is blocked here
 Cet appareil est délié. Tes tâches restent ici.|This device is unlinked. Your tasks stay here.
 La copie en ligne est effacée. Tes tâches restent ici.|The online copy is deleted. Your tasks stay here.
 Tes tâches sont dans ce navigateur. Garde une copie de temps en temps, surtout de tes photos.|Your tasks are in this browser. Keep a copy from time to time, especially of your photos.
+Travail de groupe|Group work
+Binôme, trinôme : partager un projet|Pair or team: share a project
+Mes groupes|My groups
+Groupe fermé|Group closed
+Répartissez le travail, et voyez où chacun en est.|Share the work and see where everyone is.
+Tes tâches personnelles restent privées.|Your personal tasks stay private.
+Nom du nouveau groupe|Name of the new group
+Nouveau groupe|New group
+Trinôme robotique|Robotics team
+Créer le groupe|Create the group
+Je crée…|Creating…
+Ton groupe existe déjà ?|Does your group already exist?
+Demande le lien à la personne qui l'a créé.|Ask the person who created it for the link.
+Mon groupe|My group
+Ce groupe a été fermé.|This group has been closed.
+Retirer de ma liste|Remove from my list
+Inviter|Invite
+Rien encore|Nothing yet
+Invite ton groupe : chaque personne verra les mêmes projets.|Invite your group: everyone will see the same projects.
+Nouveau projet|New project
+Mes autres groupes|My other groups
+Réglages du groupe|Group settings
+Nom du groupe|Group name
+Renommer|Rename
+Retirer de la liste|Remove from the list
+Quitter ce groupe|Leave this group
+Créer un autre groupe|Create another group
+Terminé. Bravo à vous !|Finished. Well done, all of you!
+Projet terminé|Project finished
+À attribuer|Unassigned
+Partager le travail|Share out the work
+Fichier commun|Shared file
+Le travail est partagé. Vous pouvez changer chaque nom.|The work is shared out. You can change each name.
+Modifier le projet|Edit the project
+Nom du projet|Project name
+À rendre le|Due on
+Lien du fichier commun|Link to the shared file
+Supprimer des étapes|Delete steps
+Supprimer le projet|Delete the project
+Le lien du fichier doit commencer par https://|The file link must start with https://
+Projet modifié.|Project updated.
+Projet créé. Ton groupe va le voir.|Project created. Your group will see it.
+Inviter dans le groupe|Invite to the group
+Envoie ce lien à ton groupe, sur WhatsApp ou par mail.|Send this link to your group, on WhatsApp or by email.
+Chaque personne ouvre le lien et touche « Rejoindre ».|Each person opens the link and taps “Join”.
+Envoyer le lien|Send the link
+Vous êtes au même endroit ? Scannez ce carré avec l'appareil photo.|Are you in the same place? Scan this square with the camera.
+Toute personne qui a ce lien peut voir et changer les projets du groupe.|Anyone who has this link can see and change the group's projects.
+Elle ne voit pas tes tâches personnelles.|They can't see your personal tasks.
+On t'invite dans un groupe de travail.|You're invited to a work group.
+Dis d'abord comment tu t'appelles.|First, tell us your name.
+Invitation|Invitation
+Le groupe verra ton prénom, ton personnage et les projets communs.|The group will see your first name, your character and the shared projects.
+Rejoindre|Join
+Je rejoins…|Joining…
+Ce groupe n'existe plus. Demande un nouveau lien.|This group no longer exists. Ask for a new link.
+Bienvenue dans le groupe. Choisis tes étapes.|Welcome to the group. Choose your steps.
+Quitter le groupe|Leave the group
+Quitter|Leave
+Ce groupe disparaît de ta liste.|This group will disappear from your list.
+Il ne reste que toi : les projets de ce groupe seront effacés pour toujours.|You are the last one: this group's projects will be deleted forever.
+Les projets disparaissent chez toi. Les autres personnes gardent tout.|The projects disappear for you. The others keep everything.
+Tu as quitté le groupe.|You left the group.
+Retiré de la liste. Le lien du groupe marche encore pour cette personne.|Removed from the list. The group link still works for this person.
+Lien copié. Envoie-le à ton groupe.|Link copied. Send it to your group.
+Rejoins notre groupe de travail|Join our work group
+Nom changé pour tout le groupe.|Name changed for the whole group.
+Projet supprimé pour tout le groupe.|Project deleted for the whole group.
+Projet terminé. Bravo à vous !|Project finished. Well done, all of you!
+Voir le projet du groupe|See the group project
+Les groupes ne marchent pas dans ce navigateur.|Groups don't work in this browser.
+L'enregistrement a échoué.|Saving failed.
 Ta liste est de retour.|Your list is back.
 Devoirs CELENE|University homework
 Lien refusé. Copie-le à nouveau.|Link refused. Copy it again.
@@ -792,7 +864,7 @@ Photo accrochée.|Photo added.
 La photo n'est pas arrivée. Vérifie ta connexion.|The photo didn't arrive. Check your connection.
 `);
   const N = { tâche: 'task', étape: 'step', jour: 'day', chose: 'thing', séance: 'session', événement: 'event', proposition: 'suggestion', chapitre: 'chapter', date: 'date', mail: 'email', partie: 'part', 'nouvelle chose': 'new thing' }, n = (k, w) => k + ' ' + (N[w] || w) + (+k > 1 || +k === 0 ? 's' : ''), W = 'tâche|étape|jour|chose|séance|événement|proposition|chapitre|date|mail|partie';
-  const R = [[/^Il reste (\d+) jours?$/, m => m[1] === '1' ? '1 day left' : m[1] + ' days left'], [/^En retard de (\d+) jours?$/, m => m[1] === '1' ? '1 day late' : m[1] + ' days late'], [/^Ajouter à ma liste \((\d+)\)$/, m => `Add to my list (${m[1]})`], [/^(\d+) (?:travail|travaux) déjà remis, laissés? de côté\.$/, m => m[1] + ' already handed in, left out.'], [/^(\d+) cours ignorés?\.$/, m => m[1] + (m[1] === '1' ? ' course' : ' courses') + ' ignored.'], [/^(\d+) événements?, lu (.+)$/, m => `${n(m[1], 'événement')}, read ${t(m[2])}`], [/^(\d+) choses? à trier juste en dessous\.$/, m => `${n(m[1], 'chose')} to sort just below.`], [/^(\d+) choses? dans ta liste\.$/, m => `${n(m[1], 'chose')} in your list.`], [/^Arrive le (.+)$/, m => `Arrives on ${m[1]}`], [/^Rendez-vous le (.+)\.$/, m => `See you on ${m[1]}.`], [/^(.+) à (\d.*)$/, m => `${m[1]} at ${m[2]}`], [/^Réalisé le (.+)$/, m => `Came true on ${m[1]}`], [/^C'était pour le (.+)$/, m => `It was for ${m[1]}`], [/^Avant le (.+)$/, m => `Before ${m[1]}`], [/^(\d+) fleurs ouvertes sur (\d+)$/, m => `${m[1]} flowers open out of ${m[2]}`], [/^(\d+) sur (\d+) choses? faites? aujourd'hui$/, m => `${m[1]} of ${m[2]} done today`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^(\d+) sur (\d+) étapes?(?:\. Ensuite : (.+))?$/, m => `${m[1]} of ${n(m[2], 'étape')}${m[3] ? '. Next: ' + m[3] : ''}`],
+  const R = [[/^(\d+) personnes?, (\d+) projets? en cours$/, m => `${m[1]} ${m[1] === '1' ? 'person' : 'people'}, ${m[2]} active project${m[2] === '1' ? '' : 's'}`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^Nouveau projet : (.+)$/, m => 'New project: ' + m[1]], [/^(.+) a terminé « (.+) »( \(\+\d+\))?$/, m => `${m[1]} finished “${m[2]}”${m[3] || ''}`], [/^« (.+) » est pour toi( \(\+\d+\))?$/, m => `“${m[1]}” is for you${m[2] || ''}`], [/^Qui s'occupe de : (.+)$/, m => 'Who does: ' + m[1]], [/^Il reste (\d+) jours?$/, m => m[1] === '1' ? '1 day left' : m[1] + ' days left'], [/^En retard de (\d+) jours?$/, m => m[1] === '1' ? '1 day late' : m[1] + ' days late'], [/^Ajouter à ma liste \((\d+)\)$/, m => `Add to my list (${m[1]})`], [/^(\d+) (?:travail|travaux) déjà remis, laissés? de côté\.$/, m => m[1] + ' already handed in, left out.'], [/^(\d+) cours ignorés?\.$/, m => m[1] + (m[1] === '1' ? ' course' : ' courses') + ' ignored.'], [/^(\d+) événements?, lu (.+)$/, m => `${n(m[1], 'événement')}, read ${t(m[2])}`], [/^(\d+) choses? à trier juste en dessous\.$/, m => `${n(m[1], 'chose')} to sort just below.`], [/^(\d+) choses? dans ta liste\.$/, m => `${n(m[1], 'chose')} in your list.`], [/^Arrive le (.+)$/, m => `Arrives on ${m[1]}`], [/^Rendez-vous le (.+)\.$/, m => `See you on ${m[1]}.`], [/^(.+) à (\d.*)$/, m => `${m[1]} at ${m[2]}`], [/^Réalisé le (.+)$/, m => `Came true on ${m[1]}`], [/^C'était pour le (.+)$/, m => `It was for ${m[1]}`], [/^Avant le (.+)$/, m => `Before ${m[1]}`], [/^(\d+) fleurs ouvertes sur (\d+)$/, m => `${m[1]} flowers open out of ${m[2]}`], [/^(\d+) sur (\d+) choses? faites? aujourd'hui$/, m => `${m[1]} of ${m[2]} done today`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^(\d+) sur (\d+) étapes?(?:\. Ensuite : (.+))?$/, m => `${m[1]} of ${n(m[2], 'étape')}${m[3] ? '. Next: ' + m[3] : ''}`],
     [new RegExp(`^(\\d+) (${W})s?$`), m => n(m[1], m[2])], [/^Dans (\d+) jours?$/, m => `In ${n(m[1], 'jour')}`], [/^(\d+) jours? de retard$/, m => `${n(m[1], 'jour')} late`], [/^(Aujourd'hui|Demain) à (.+)$/, m => `${t(m[1])} at ${m[2]}`], [/^Prévue à (.+)$/, m => `Planned at ${m[1]}`], [/^pas encore faite$/, () => 'not done yet'], [/^Pas faite (?:le )?(.+)$/, m => `Not done ${m[1] === 'hier' ? 'yesterday' : 'on ' + m[1]}`],
     [/^J-(\d+)$/, m => `D-${m[1]}`], [/^(\d+) en retard$/, m => `${m[1]} late`], [/^(\d+) tâches? en cours(, rien en retard)?([.,]?)$/, m => `${n(m[1], 'tâche')} in progress${m[2] ? ', nothing late' : ''}${m[3]}`], [/^La plus proche : (.+)$/, m => `Next up: ${m[1]}`], [/^Reprise (?:le )?(.+)$/, m => `Back ${m[1] === 'demain' ? 'tomorrow' : 'on ' + m[1]}`], [/^Terminer : (.+)$/, m => `Finish: ${m[1]}`], [/^Reporter à demain : (.+)$/, m => `Move to tomorrow: ${m[1]}`], [/^Lancer le chrono : (.+)$/, m => `Start the timer: ${m[1]}`],
     [/^(Bonjour|Bonsoir) (.+)$/, m => `${m[1] === 'Bonjour' ? 'Hello' : 'Good evening'} ${m[2]}`], [/^Bienvenue,? (.+?)\. Clique sur ton nom pour changer de personnage\.$/, m => `Welcome, ${m[1]}. Click your name to change character.`], [/^Bienvenue (.+)\.$/, m => `Welcome ${m[1]}.`], [/^Mes cours, (.+)$/, m => `My classes, ${m[1]}`], [/^jusqu'à (.+)$/, m => `until ${m[1]}`], [/^Alarme : (.+)$/, m => `Alarm: ${m[1]}`], [/^alarme (.+)$/, m => `alarm ${m[1]}`],
