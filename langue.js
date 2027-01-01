@@ -82,6 +82,22 @@ Remettre « Pour commencer »|Bring back “Getting started”
 La liste que tu as masquée|The list you hid
 Afficher ma liste|Show my list
 Ta liste est cachée. Le bouton « Afficher ma liste » la fait revenir.|Your list is hidden. The “Show my list” button brings it back.
+Copie tes devoirs depuis CELENE, je retrouve les dates.|Copy your homework from your university's Moodle site, I find the dates.
+Ouvre tes événements à venir|Open your upcoming events (Moodle calendar)
+Sélectionne toute la page et copie-la.|Select the whole page and copy it.
+Colle-la ici, puis clique sur « Trouver mes devoirs ».|Paste it here, then click “Find my homework”.
+Texte copié de CELENE|Text copied from Moodle
+Colle ici|Paste here
+Trouver mes devoirs|Find my homework
+Le texte est lu sur ton appareil.|The text is read on your device.
+Il n'est envoyé nulle part.|It is not sent anywhere.
+J'ai un lien de calendrier|I have a calendar link
+Certaines universités donnent un lien pour l'emploi du temps ou les devoirs.|Some universities give a link for the timetable or homework.
+Je le relis tout seul quand tu ouvres le site.|I check it again by myself when you open the site.
+CELENE dit que tu n'as rien à rendre pour le moment.|Nothing to hand in for now.
+Je ne trouve pas de devoir avec une date.|I can't find homework with a date.
+Copie toute la page « Événements à venir ».|Copy the whole “Upcoming events” page.
+Tu as déjà tous ces devoirs.|You already have all of these.
 Ta liste est de retour.|Your list is back.
 Devoirs CELENE|University homework
 Lien refusé. Copie-le à nouveau.|Link refused. Copy it again.
@@ -104,8 +120,8 @@ Ce lien est personnel : il reste sur cet appareil.|This link is personal: it sta
 Le serveur du site s'en sert pour lire le calendrier, sans le garder.|The site's server uses it to read the calendar, without keeping it.
 Ou importer un fichier .ics|Or import an .ics file
 Ce lien est déjà relié.|This link is already added.
-Ce n'est pas le bon lien. Il doit venir du bouton « Obtenir l'URL du calendrier ».|That's not the right link. It must come from the “Get calendar URL” button.
-CELENE a refusé ce lien. Copie-le à nouveau en entier.|The site refused this link. Copy the whole link again.
+Ce n'est pas un lien de calendrier que je sais lire.|This is not a calendar link I can read.
+Le site a refusé ce lien. Copie-le à nouveau en entier.|The site refused this link. Copy the whole link again.
 Le site ne répond pas. Réessaie dans un moment.|The site is not answering. Try again in a moment.
 C'est relié !|It's linked!
 Rien de nouveau à rendre pour le moment.|Nothing new to hand in for now.
