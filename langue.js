@@ -73,6 +73,21 @@ Rappel|Reminder
 J'ai vu|Got it
 Mes rappels|My reminders
 Menu|Menu
+Visite guidée|Guided tour
+Pop, mon compagnon|Pop, my companion
+Renard|Fox
+Fantôme|Ghost
+Malin et un peu taquin.|Clever and a little cheeky.
+Calme et câlin.|Calm and cuddly.
+Doux et toujours pressé.|Sweet and always in a hurry.
+Timide mais drôle.|Shy but funny.
+Précis et bavard.|Precise and chatty.
+Pop te montre tout, comme dans un jeu|Pop shows you everything, like in a game
+Laisser Pop venir me voir|Let Pop come and see me
+Dire à Pop de rester dans son coin|Tell Pop to stay in its corner
+Pop, mon assistant|Pop, my assistant
+Pop viendra te voir de temps en temps.|Pop will come and see you from time to time.
+Pop restera dans son coin. Tu peux toujours l'appeler.|Pop will stay in its corner. You can still call it.
 Comment ça marche ?|How does it work?
 Touche le bouton + et écris comme tu parles : « Demain 14 h, appeler Sara ». La date se remplit seule.|Tap + and write the way you talk: “Tomorrow 2pm, call Sara”. The date fills itself in.
 Aujourd'hui|Today
