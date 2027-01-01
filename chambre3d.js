@@ -270,6 +270,7 @@ window.Room = function (cv, tags, api) {
     mode(zm, wd) { if (zm !== zoom) { zoom = zm; if (zm) A1.wave = 1.8; } if (wd !== wide) { wide = wd; if (on) fit(); } dirty = true; wake(); },
     tableau(c) { TABT?.dispose(); TABT = null; if (c) { TABT = new T.CanvasTexture(c); TABT.encoding = T.sRGBEncoding; TABT.anisotropy = 4; } if (TABT) cadre(); else { style = ''; this.dress(api.avt()); } dirty = true; wake(); },
     near(v) { near = !!v; wake(); },
+    ciel() { look(); dirty = true; wake(); },
     show(v) { if (v === on) return; on = v; if (v) { fit(); look(); wake(); } },
     set(info, s) {
       if (s !== sea || !this.ok) { sea = s; look(); this.ok = true; } dirty = true;

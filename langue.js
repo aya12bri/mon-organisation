@@ -74,6 +74,47 @@ J'ai vu|Got it
 Mes rappels|My reminders
 Menu|Menu
 Visite guidée|Guided tour
+Panda|Panda
+Gourmand et très zen.|Always hungry and very zen.
+Masqué. Tu peux le remettre quand tu veux, depuis ici ou depuis le Menu.|Hidden. You can bring it back any time, from here or from the Menu.
+« Pour commencer » est de retour.|“Getting started” is back.
+Remettre « Pour commencer »|Bring back “Getting started”
+La liste que tu as masquée|The list you hid
+Afficher ma liste|Show my list
+Ta liste est cachée. Le bouton « Afficher ma liste » la fait revenir.|Your list is hidden. The “Show my list” button brings it back.
+Ta liste est de retour.|Your list is back.
+Devoirs CELENE|University homework
+Lien refusé. Copie-le à nouveau.|Link refused. Copy it again.
+Pas de réponse, je réessaie bientôt.|No answer, I'll try again soon.
+Retirer|Remove
+Lien retiré.|Link removed.
+Je relis tout seul quand tu ouvres le site.|I check again by myself when you open the site.
+Colle ton lien une seule fois : tes devoirs à rendre arrivent ici tout seuls. Pas de mot de passe à donner.|Paste your link once: your homework arrives here by itself. No password needed.
+Lien du calendrier|Calendar link
+Relier|Link
+Où trouver le lien ?|Where do I find the link?
+Ouvre cette page de CELENE|Open your university site (Moodle, for example)
+et connecte-toi.|and sign in.
+Choisis « Tous les événements », puis « Récents et 60 prochains jours ».|In the calendar export page, choose “All events”, then “Recent and next 60 days”.
+Clique sur « Obtenir l'URL du calendrier », puis copie le lien.|Click “Get calendar URL”, then copy the link.
+Reviens ici, colle-le et clique sur « Relier ».|Come back here, paste it and click “Link”.
+Pour l'ENT, c'est pareil avec le lien d'export de ton emploi du temps.|For your timetable, do the same with its export link.
+Ça marche aussi avec les sites Moodle des autres universités.|It works with any university's Moodle site.
+Ce lien est personnel : il reste sur cet appareil.|This link is personal: it stays on this device.
+Le serveur du site s'en sert pour lire le calendrier, sans le garder.|The site's server uses it to read the calendar, without keeping it.
+Ou importer un fichier .ics|Or import an .ics file
+Ce lien est déjà relié.|This link is already added.
+Ce n'est pas le bon lien. Il doit venir du bouton « Obtenir l'URL du calendrier ».|That's not the right link. It must come from the “Get calendar URL” button.
+CELENE a refusé ce lien. Copie-le à nouveau en entier.|The site refused this link. Copy the whole link again.
+Le site ne répond pas. Réessaie dans un moment.|The site is not answering. Try again in a moment.
+C'est relié !|It's linked!
+Rien de nouveau à rendre pour le moment.|Nothing new to hand in for now.
+C'est relié, mais le calendrier est vide pour le moment.|It's linked, but the calendar is empty for now.
+Rien de nouveau à rendre dans ce fichier.|Nothing new to hand in in this file.
+Tout ajouter|Add all
+Voir et ajouter à ma liste|See and add to my list
+devoirs trouvés sur CELENE|assignments found
+devoir trouvé sur CELENE|assignment found
 Pop, mon compagnon|Pop, my companion
 Renard|Fox
 Fantôme|Ghost
@@ -311,7 +352,6 @@ Joues|Cheeks
 Couleur des yeux|Eye colour
 Tout est fait. Bravo à nous !|All done. Well done us!
 Emploi du temps de l'ENT|University timetable
-Devoirs CELENE|CELENE homework
 Mon agenda personnel|My personal calendar
 Sans titre|Untitled
 En ligne|Online
@@ -659,7 +699,7 @@ Photo accrochée.|Photo added.
 La photo n'est pas arrivée. Vérifie ta connexion.|The photo didn't arrive. Check your connection.
 `);
   const N = { tâche: 'task', étape: 'step', jour: 'day', chose: 'thing', séance: 'session', événement: 'event', proposition: 'suggestion', chapitre: 'chapter', date: 'date', mail: 'email', partie: 'part', 'nouvelle chose': 'new thing' }, n = (k, w) => k + ' ' + (N[w] || w) + (+k > 1 || +k === 0 ? 's' : ''), W = 'tâche|étape|jour|chose|séance|événement|proposition|chapitre|date|mail|partie';
-  const R = [[/^Arrive le (.+)$/, m => `Arrives on ${m[1]}`], [/^Rendez-vous le (.+)\.$/, m => `See you on ${m[1]}.`], [/^(.+) à (\d.*)$/, m => `${m[1]} at ${m[2]}`], [/^Réalisé le (.+)$/, m => `Came true on ${m[1]}`], [/^C'était pour le (.+)$/, m => `It was for ${m[1]}`], [/^Avant le (.+)$/, m => `Before ${m[1]}`], [/^(\d+) fleurs ouvertes sur (\d+)$/, m => `${m[1]} flowers open out of ${m[2]}`], [/^(\d+) sur (\d+) choses? faites? aujourd'hui$/, m => `${m[1]} of ${m[2]} done today`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^(\d+) sur (\d+) étapes?(?:\. Ensuite : (.+))?$/, m => `${m[1]} of ${n(m[2], 'étape')}${m[3] ? '. Next: ' + m[3] : ''}`],
+  const R = [[/^(\d+) événements?, lu (.+)$/, m => `${n(m[1], 'événement')}, read ${t(m[2])}`], [/^(\d+) choses? à trier juste en dessous\.$/, m => `${n(m[1], 'chose')} to sort just below.`], [/^(\d+) choses? dans ta liste\.$/, m => `${n(m[1], 'chose')} in your list.`], [/^Arrive le (.+)$/, m => `Arrives on ${m[1]}`], [/^Rendez-vous le (.+)\.$/, m => `See you on ${m[1]}.`], [/^(.+) à (\d.*)$/, m => `${m[1]} at ${m[2]}`], [/^Réalisé le (.+)$/, m => `Came true on ${m[1]}`], [/^C'était pour le (.+)$/, m => `It was for ${m[1]}`], [/^Avant le (.+)$/, m => `Before ${m[1]}`], [/^(\d+) fleurs ouvertes sur (\d+)$/, m => `${m[1]} flowers open out of ${m[2]}`], [/^(\d+) sur (\d+) choses? faites? aujourd'hui$/, m => `${m[1]} of ${m[2]} done today`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^(\d+) sur (\d+) étapes?(?:\. Ensuite : (.+))?$/, m => `${m[1]} of ${n(m[2], 'étape')}${m[3] ? '. Next: ' + m[3] : ''}`],
     [new RegExp(`^(\\d+) (${W})s?$`), m => n(m[1], m[2])], [/^Dans (\d+) jours?$/, m => `In ${n(m[1], 'jour')}`], [/^(\d+) jours? de retard$/, m => `${n(m[1], 'jour')} late`], [/^(Aujourd'hui|Demain) à (.+)$/, m => `${t(m[1])} at ${m[2]}`], [/^Prévue à (.+)$/, m => `Planned at ${m[1]}`], [/^pas encore faite$/, () => 'not done yet'], [/^Pas faite (?:le )?(.+)$/, m => `Not done ${m[1] === 'hier' ? 'yesterday' : 'on ' + m[1]}`],
     [/^J-(\d+)$/, m => `D-${m[1]}`], [/^(\d+) en retard$/, m => `${m[1]} late`], [/^(\d+) tâches? en cours(, rien en retard)?([.,]?)$/, m => `${n(m[1], 'tâche')} in progress${m[2] ? ', nothing late' : ''}${m[3]}`], [/^La plus proche : (.+)$/, m => `Next up: ${m[1]}`], [/^Reprise (?:le )?(.+)$/, m => `Back ${m[1] === 'demain' ? 'tomorrow' : 'on ' + m[1]}`], [/^Terminer : (.+)$/, m => `Finish: ${m[1]}`], [/^Reporter à demain : (.+)$/, m => `Move to tomorrow: ${m[1]}`], [/^Lancer le chrono : (.+)$/, m => `Start the timer: ${m[1]}`],
     [/^(Bonjour|Bonsoir) (.+)$/, m => `${m[1] === 'Bonjour' ? 'Hello' : 'Good evening'} ${m[2]}`], [/^Bienvenue,? (.+?)\. Clique sur ton nom pour changer de personnage\.$/, m => `Welcome, ${m[1]}. Click your name to change character.`], [/^Bienvenue (.+)\.$/, m => `Welcome ${m[1]}.`], [/^Mes cours, (.+)$/, m => `My classes, ${m[1]}`], [/^jusqu'à (.+)$/, m => `until ${m[1]}`], [/^Alarme : (.+)$/, m => `Alarm: ${m[1]}`], [/^alarme (.+)$/, m => `alarm ${m[1]}`],

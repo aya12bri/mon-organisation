@@ -18,6 +18,13 @@ function propre(b) {
   return { dates: JSON.stringify(dates), jours: JSON.stringify(jours), tz, lang: b?.lang === 'en' ? 'en' : 'fr' };
 }
 const bonMail = e => e.length <= 200 && /^[^\s@<>"',;:\\()[\]]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(e);
+/* lien de calendrier : Moodle (CELENE), ADE (emploi du temps) ou fichier .ics public, rien d'autre */
+function lienCal(t) {
+  let u; try { u = new URL(String(t || '').trim().replace(/^webcals?:/i, 'https:')); } catch { return null; }
+  if (u.protocol !== 'https:' || u.username || u.password || u.port || u.href.length > 1500) return null;
+  if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname) || /\.(local|internal|localhost|test|arpa)$/i.test(u.hostname)) return null;
+  return /\/calendar\/export_execute\.php$|\/anonymous_cal\.jsp$|\.ics$/i.test(u.pathname) ? u.href : null;
+}
 /* +1 au compteur du jour ; rend faux si la limite est dépassée */
 async function compte(env, k, max) {
   const j = utc(); const r = await env.DB.prepare('INSERT INTO compteurs (k,n,jour) VALUES (?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN jour=?2 THEN n+1 ELSE 1 END, jour=?2 RETURNING n').bind(k, j).first();
@@ -68,6 +75,15 @@ export default {
         const en = c.lang === 'en', l = `${env.ICI}/confirmer?j=${jeton}`;
         if (!await (en ? mail(env, email, 'Confirm your reminders', `<h1 style="font-size:20px;margin:0 0 8px">Confirm your reminders</h1><p>Someone asked for email reminders for this address on My organiser.</p>${bouton(l, 'Confirm')}<p style="font-size:13px;color:#7d6468">Not you? Ignore this email: nothing will be sent, and your address will be erased in two days.</p>`, `Confirm your reminders: ${l}\n\nNot you? Ignore this email.`, '', true) : mail(env, email, 'Confirme tes rappels', `<h1 style="font-size:20px;margin:0 0 8px">Confirme tes rappels</h1><p>Quelqu'un a demandé des rappels par mail pour cette adresse sur Mon organisation.</p>${bouton(l, 'Confirmer')}<p style="font-size:13px;color:#7d6468">Ce n'est pas toi ? Ignore ce mail : rien ne sera envoyé, et ton adresse sera effacée dans deux jours.</p>`, `Confirme tes rappels : ${l}\n\nCe n'est pas toi ? Ignore ce mail.`))) { await env.DB.prepare('DELETE FROM abonnes WHERE cle=?').bind(await sha(cle)).run(); return J({ e: 'envoi' }, 503); }
         return J({ ok: 1, cle });
+      }
+      /* lit le calendrier et le rend au navigateur ; le lien et son contenu ne sont ni gardés ni notés */
+      if (P === '/agenda' && q.method === 'POST') {
+        const u = lienCal(b.url); if (!u) return J({ e: 'lien' }, 400);
+        if (!await compte(env, 'ag' + await sha(utc() + (q.headers.get('CF-Connecting-IP') || '') + env.RESEND_API_KEY), 150)) return J({ e: 'attendre' }, 429);
+        let a; try { a = await fetch(u, { redirect: 'manual', headers: { Accept: 'text/calendar', 'User-Agent': 'calendar-reader/1.0' }, signal: AbortSignal.timeout(20000) }); } catch { return J({ e: 'site' }, 502); }
+        if (!a.ok || +(a.headers.get('Content-Length') || 0) > 3e6) return J({ e: a.status >= 500 ? 'site' : 'refus' }, 502);
+        const t = (await a.text()).replace(/^\uFEFF/, '').trimStart(); if (!t.startsWith('BEGIN:VCALENDAR') || t.length > 3e6) return J({ e: 'refus' }, 502);
+        return new Response(t, { headers: { ...cors, 'Content-Type': 'text/calendar; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
       }
       if (P === '/lettre' && q.method === 'POST') {
         const email = String(b.email || '').trim().toLowerCase(), texte = typeof b.texte === 'string' ? b.texte.trim().slice(0, 6000) : '', { tz, lang } = propre(b), en = lang === 'en', auj = ici(tz).jour;
