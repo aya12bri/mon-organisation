@@ -4,26 +4,41 @@ window.Humain = async function (T, url) {
   const buf = await r.arrayBuffer(), hl = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), o = 4 + hl;
   const A = (K, [p, n]) => new K(buf, o + p, n), root = new T.Group(), B = {};
   const tex = async (q, srgb) => { const u = URL.createObjectURL(new Blob([A(Uint8Array, q)], { type: 'image/webp' })), i = new Image(); await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = u; }); URL.revokeObjectURL(u); const t = new T.Texture(i); t.flipY = false; t.anisotropy = 4; if (srgb) t.encoding = T.sRGBEncoding; t.needsUpdate = true; return t; };
+  /* silhouette : les modèles ont presque tous le même tronc, on le dessine ici (femme : taille et hanches, homme : épaules et torse) */
+  const femme = /\/f\d\.bin/.test(url), J = n => h.b.find(q => q.n === n)?.x || [0, 0, 0], ep = J('LeftArm'), co = J('LeftForeArm'), ya = ep[1], xa = ep[0], bosse = (y, c, l) => Math.exp(-(((y / ya - c) / l) ** 2));
+  const larg = y => femme ? 1 - .17 * bosse(y, .775, .085) + .13 * bosse(y, .635, .085) - .05 * bosse(y, 1, .07) : 1 + .085 * bosse(y, .97, .13) - .05 * bosse(y, .76, .08) - .03 * bosse(y, .64, .08), prof = y => femme ? 1 - .13 * bosse(y, .775, .08) + .07 * bosse(y, .635, .07) : 1 + .1 * bosse(y, .92, .11) - .07 * bosse(y, .76, .08);
+  /* a : part du bras (0 à 1), il suit l'épaule sans s'étirer */
+  const forme = (x, y, z, a, os) => { const g = x < 0 ? -1 : 1, px = Math.min(Math.abs(x), xa * 1.15) * g, cou = y > ya * 1.035 ? Math.max(0, 1 - (y / ya - 1.035) / .05) : 1, tx = px * (larg(y) - 1) * cou, bx = g * xa * (larg(ya) - 1); let nx = x + tx * (1 - a) + bx * a, ny = y, nz = z; if (os) return [nx, y, z];
+    nz += (z - .055) * (prof(y) - 1) * cou * (1 - a); if (femme) { const d = (Math.abs(x) - .068) / .058; nz += .02 * bosse(y, .893, .05) * Math.exp(-d * d) * Math.max(0, Math.min(1, (z - .07) / .05)) * (1 - a); }
+    if (a) { const k = a * (femme ? -.05 : .06) * Math.max(0, Math.min(1, (J('LeftHand')[0] - Math.abs(x)) / .08)), t = Math.max(0, Math.min(1, (Math.abs(x) - xa) / (co[0] - xa))); ny += (y - (ya + (co[1] - ya) * t)) * k; nz += (z - (ep[2] + (co[2] - ep[2]) * t)) * k; } return [nx, ny, nz]; };
+  const estBras = h.b.map(q => /^(Left|Right)(Arm|ForeArm|Hand)/.test(q.n) ? 1 : 0); h.b.forEach((q, i) => { q.x = forme(...q.x, estBras[i], true); });
+  /* déplace les points, puis corrige la lumière sans marquer les coutures */
+  const sculpte = (P, N, I, si, sw, n) => { const cle = new Map(), id = new Uint32Array(n); for (let i = 0; i < n; i++) { const k = Math.round(P[i * 3] * 5e3) + ',' + Math.round(P[i * 3 + 1] * 5e3) + ',' + Math.round(P[i * 3 + 2] * 5e3); let v = cle.get(k); if (v === undefined) cle.set(k, v = cle.size); id[i] = v; }
+    const norm = () => { const Q = new Float32Array(cle.size * 3); for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], q = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; for (const e of [I[t], I[t + 1], I[t + 2]]) for (let j = 0; j < 3; j++) Q[id[e] * 3 + j] += q[j]; } for (let i = 0; i < Q.length; i += 3) { const l = Math.hypot(Q[i], Q[i + 1], Q[i + 2]) || 1; Q[i] /= l; Q[i + 1] /= l; Q[i + 2] /= l; } return Q; };
+    const av = norm(); for (let i = 0; i < n; i++) { let a = 0, s = 0; for (let j = 0; j < 4; j++) { const w = sw[i * 4 + j]; s += w; a += w * estBras[si[i * 4 + j]]; } const q = forme(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], s ? a / s : 0); P[i * 3] = q[0]; P[i * 3 + 1] = q[1]; P[i * 3 + 2] = q[2]; }
+    const ap = norm(); for (let i = 0; i < n; i++) { const k = id[i] * 3, x = N[i * 3] + ap[k] - av[k], y = N[i * 3 + 1] + ap[k + 1] - av[k + 1], z = N[i * 3 + 2] + ap[k + 2] - av[k + 2], l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l; } };
   const bones = h.b.map(q => { const b = new T.Bone(); b.name = q.n; B[q.n] = b; return b; });
   h.b.forEach((q, i) => { const p = q.p < 0 ? [0, 0, 0] : h.b[q.p].x; bones[i].position.set(q.x[0] - p[0], q.x[1] - p[1], q.x[2] - p[2]); (q.p < 0 ? root : bones[q.p]).add(bones[i]); });
   root.updateMatrixWorld(true); const sk = new T.Skeleton(bones), meshes = []; let body = null, zones = null, own = null, X0;
   for (const m of h.m) {
     const g = new T.BufferGeometry(), hair = m.mat === 'Hair';
-    g.setAttribute('position', new T.BufferAttribute(Float32Array.from(A(Int16Array, m.pos), v => v / 15000), 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(A(Int8Array, m.nor), v => v / 127), 3));
+    const P = Float32Array.from(A(Int16Array, m.pos), v => v / 15000), N = Float32Array.from(A(Int8Array, m.nor), v => v / 127); sculpte(P, N, A(Uint32Array, m.idx), A(Uint8Array, m.si), A(Uint8Array, m.sw), m.n);
+    g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3));
     g.setAttribute('uv', new T.BufferAttribute(A(Float32Array, m.uv), 2)); g.setAttribute('skinIndex', new T.BufferAttribute(Uint16Array.from(A(Uint8Array, m.si)), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(Float32Array.from(A(Uint8Array, m.sw), v => v / 255), 4)); g.setIndex(new T.BufferAttribute(A(Uint32Array, m.idx), 1));
     if (m.bl.i[1]) { g.morphAttributes.position = [m.bl, m.sm].map(s => { const a = new Float32Array(m.n * 3), I = A(Uint32Array, s.i), D = A(Int16Array, s.d); I.forEach((k, j) => { for (let c = 0; c < 3; c++) a[k * 3 + c] = D[j * 3 + c] / 2e5; }); return new T.BufferAttribute(a, 3); }); g.morphTargetsRelative = true; }
     const mat = new T.MeshStandardMaterial({ map: m.map ? await tex(m.map, true) : null, normalMap: m.nm ? await tex(m.nm) : null, roughness: hair ? .72 : .78, metalness: 0, skinning: true, morphTargets: !!m.bl.i[1], side: hair ? T.DoubleSide : T.FrontSide, alphaTest: hair ? .35 : 0 }); mat.normalScale.set(.8, -.8);
     if (m.mat === '_Body') body = { mat, base: mat.map, idx: A(Uint32Array, m.idx), uv: A(Float32Array, m.uv), si: A(Uint8Array, m.si), sw: A(Uint8Array, m.sw), n: m.n };
     const s = new T.SkinnedMesh(g, mat); s.receiveShadow = true; s.frustumCulled = false; root.add(s); s.bind(sk, new T.Matrix4()); if (m.bl.i[1]) meshes.push(s);
   }
+  const ecart = femme ? 1.27 : 1.34;
   const set = (n, x, y, z, ord = 'XYZ') => { const b = B[n]; if (b) b.rotation.set(x, y, z, ord); };
   const X = { root, B, set, morph(blink, smile) { for (const m of meshes) { m.morphTargetInfluences[0] = blink; m.morphTargetInfluences[1] = smile; } },
     /* ph : pas, w : marche 0..1, hi : salut 0..1, t : temps */
     pose(ph, w, hi, t) {
       const s = Math.sin(ph) * w, c = Math.cos(ph), br = Math.sin(t * 1.5) * .012;
       set('LeftUpLeg', -s * .5, 0, .03 * (1 - w)); set('RightUpLeg', s * .5, 0, -.03 * (1 - w)); set('LeftLeg', w * (.12 + Math.max(0, c) * .8), 0, 0); set('RightLeg', w * (.12 + Math.max(0, -c) * .8), 0, 0); set('LeftFoot', -w * .1, 0, 0); set('RightFoot', -w * .1, 0, 0);
-      set('Spine', w * .04, s * .06, 0); set('Spine1', br, 0, 0); set('LeftArm', s * .42 + .05, 0, -1.4 - br); set('LeftShoulder', 0, 0, -.07); set('RightShoulder', 0, 0, .07 * (1 - hi)); set('LeftForeArm', 0, -.32 - w * .25, -.05);
-      const k = 1 - hi; set('RightArm', (-s * .42 + .05) * k, 0, 1.4 * k + br - .1 * hi, 'XYZ'); set('RightForeArm', -.6 * hi, (.32 + w * .25) * k, .05 * k + hi * (-1.45 + Math.sin(t * 9) * .25), 'ZYX'); set('RightHand', -.6 * hi, 0, 0);
+      set('Spine', w * .04, s * .06, 0); set('Spine1', br, 0, 0); set('LeftArm', s * .42 + .05, 0, -ecart - br); set('LeftShoulder', 0, 0, -.07); set('RightShoulder', 0, 0, .07 * (1 - hi)); set('LeftForeArm', 0, -.32 - w * .25, -.05);
+      const k = 1 - hi; set('RightArm', (-s * .42 + .05) * k, 0, ecart * k + br - .1 * hi, 'XYZ'); set('RightForeArm', -.6 * hi, (.32 + w * .25) * k, .05 * k + hi * (-1.45 + Math.sin(t * 9) * .25), 'ZYX'); set('RightHand', -.6 * hi, 0, 0);
       set('Neck', 0, 0, 0); set('Head', Math.sin(t * .6) * .02, Math.sin(t * .37) * .12, Math.sin(t * .5) * .02);
     } };
   /* zones de la texture : corps, bras, visage, trouvées par les morceaux reliés du maillage */
