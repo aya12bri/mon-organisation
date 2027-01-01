@@ -94,7 +94,8 @@ Il n'est envoyé nulle part.|It is not sent anywhere.
 J'ai un lien de calendrier|I have a calendar link
 Certaines universités donnent un lien pour l'emploi du temps ou les devoirs.|Some universities give a link for the timetable or homework.
 Je le relis tout seul quand tu ouvres le site.|I check it again by myself when you open the site.
-CELENE dit que tu n'as rien à rendre pour le moment.|Nothing to hand in for now.
+Cette page CELENE est vide, mais elle oublie parfois des devoirs.|This page is empty, but it sometimes misses homework.
+Regarde aussi dans chaque cours.|Check each course too.
 Je ne trouve pas de devoir avec une date.|I can't find homework with a date.
 Copie toute la page « Événements à venir ».|Copy the whole “Upcoming events” page.
 Tu as déjà tous ces devoirs.|You already have all of these.
