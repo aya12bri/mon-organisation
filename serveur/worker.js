@@ -66,7 +66,7 @@ export default {
         return page(oui ? en ? 'Letter sealed' : 'Lettre scellée' : en ? 'Letter erased' : 'Lettre effacée', oui ? `<p>${en ? 'See you on ' : 'Rendez-vous le '}${beau(a.d, en)} ${a.d.slice(0, 4)}.</p><a class="b" href="${env.SITE}">${en ? 'Back to the site' : 'Retour au site'}</a>` : '');
       }
       if (q.headers.get('Origin') !== env.SITE) return J({ e: 'origine' }, 403);
-      const brut = q.method === 'GET' || q.method === 'DELETE' ? '' : await q.text(); if (brut.length > 40000) return J({ e: 'trop long' }, 413); let b = {}; try { b = brut ? JSON.parse(brut) : {}; } catch { return J({ e: 'format' }, 400); }
+      const brut = q.method === 'GET' || q.method === 'DELETE' ? '' : await q.text(); if (brut.length > (P === '/synchro' ? 9e5 : 40000)) return J({ e: 'trop long' }, 413); let b = {}; try { b = brut ? JSON.parse(brut) : {}; } catch { return J({ e: 'format' }, 400); }
       if (P === '/inscrire' && q.method === 'POST') {
         const email = String(b.email || '').trim().toLowerCase(); if (!bonMail(email)) return J({ e: 'email' }, 400); if (b.site) return J({ ok: 1, cle: alea() });
         const ip = q.headers.get('CF-Connecting-IP') || ''; if (!await compte(env, 'ip' + await sha(utc() + ip + env.RESEND_API_KEY), 6) || !await compte(env, 'em' + await sha(utc() + email), 3) || !await compte(env, 'confirmations', 40)) return J({ e: 'attendre' }, 429);
@@ -98,6 +98,24 @@ export default {
       }
       const cle = (q.headers.get('Authorization') || '').replace(/^Bearer /, ''); if (!/^[0-9a-f]{48}$/.test(cle)) return J({ e: 'cle' }, 401); const h = await sha(cle);
       if (P === '/lettre') { if (q.method === 'DELETE') { await env.DB.prepare('DELETE FROM lettres WHERE cle=?').bind(h).run(); return J({ ok: 1 }); } const r = await env.DB.prepare('SELECT ok,d FROM lettres WHERE cle=?').bind(h).first(); return r ? J(r) : J({ e: 'inconnu' }, 404); }
+      /* synchronisation : le contenu arrive déjà chiffré, la clé ne quitte jamais les appareils */
+      if (P === '/synchro') {
+        const B = env.DB, abus = () => q.headers.get('CF-Connecting-IP') || '';
+        if (q.method === 'DELETE') { await B.prepare('DELETE FROM synchros WHERE cle=?').bind(h).run(); return J({ ok: 1 }); }
+        if (q.method === 'PUT') {
+          const v = b.v; if (!Number.isInteger(v) || v < 0 || typeof b.d !== 'string' || !/^[A-Za-z0-9+/]{20,}={0,2}$/.test(b.d)) return J({ e: 'format' }, 400);
+          if (!await compte(env, 'sy' + h, 3000)) return J({ e: 'attendre' }, 429);
+          if (!v) {
+            if (!await compte(env, 'si' + await sha(utc() + abus() + env.RESEND_API_KEY), 10) || !await compte(env, 'synchros', 200) || (await B.prepare('SELECT count(*) AS n FROM synchros').first()).n >= 1000) return J({ e: 'attendre' }, 429);
+            const r = await B.prepare('INSERT INTO synchros (cle,v,d,maj) VALUES (?,1,?,?) ON CONFLICT(cle) DO NOTHING RETURNING v').bind(h, b.d, Date.now()).first(); return r ? J({ v: 1 }) : J({ e: 'conflit' }, 409);
+          }
+          const r = await B.prepare('UPDATE synchros SET v=v+1,d=?,maj=? WHERE cle=? AND v=? RETURNING v').bind(b.d, Date.now(), h, v).first(); if (r) return J({ v: r.v });
+          return await B.prepare('SELECT 1 AS x FROM synchros WHERE cle=?').bind(h).first() ? J({ e: 'conflit' }, 409) : J({ e: 'inconnu' }, 404);
+        }
+        const r = await B.prepare('SELECT v,maj,CASE WHEN v=? THEN NULL ELSE d END AS d FROM synchros WHERE cle=?').bind(+u.searchParams.get('v') || 0, h).first(); if (!r) return J({ e: 'inconnu' }, 404);
+        if (r.maj < Date.now() - 30 * JOUR) await B.prepare('UPDATE synchros SET maj=? WHERE cle=?').bind(Date.now(), h).run();
+        return J({ v: r.v, d: r.d });
+      }
       if (P === '/moi') {
         if (q.method === 'DELETE') { await env.DB.prepare('DELETE FROM abonnes WHERE cle=?').bind(h).run(); return J({ ok: 1 }); }
         if (q.method === 'PUT') { const c = propre(b), r = await env.DB.prepare('UPDATE abonnes SET dates=?,jours=?,tz=?,lang=? WHERE cle=? RETURNING ok').bind(c.dates, c.jours, c.tz, c.lang, h).first(); return r ? J({ ok: r.ok }) : J({ e: 'inconnu' }, 404); }
@@ -107,7 +125,7 @@ export default {
     } catch (e) { console.log('erreur', e?.message); return J({ e: 'serveur' }, 500); }
   },
   async scheduled(_, env) {
-    await env.DB.batch([env.DB.prepare('DELETE FROM abonnes WHERE ok=0 AND cree<?').bind(Date.now() - 2 * JOUR), env.DB.prepare('DELETE FROM lettres WHERE ok=0 AND cree<?').bind(Date.now() - 2 * JOUR), env.DB.prepare('DELETE FROM compteurs WHERE jour<?').bind(utc())]);
+    await env.DB.batch([env.DB.prepare('DELETE FROM abonnes WHERE ok=0 AND cree<?').bind(Date.now() - 2 * JOUR), env.DB.prepare('DELETE FROM lettres WHERE ok=0 AND cree<?').bind(Date.now() - 2 * JOUR), env.DB.prepare('DELETE FROM synchros WHERE maj<?').bind(Date.now() - 400 * JOUR), env.DB.prepare('DELETE FROM compteurs WHERE jour<?').bind(utc())]);
     const { results } = await env.DB.prepare('SELECT cle,email,stop,dates,jours,tz,lang,fait FROM abonnes WHERE ok=1 AND fait<? ORDER BY fait LIMIT 400').bind(new Date(Date.now() + 14 * 36e5).toISOString().slice(0, 10)).all(); let n = 0;
     for (const a of results) {
       const T = ici(a.tz); if (T.h < 8 || T.h > 21 || a.fait >= T.jour) continue; const J = JSON.parse(a.jours);

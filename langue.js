@@ -134,6 +134,47 @@ Sur téléphone : copier et coller|On a phone: copy and paste
 Dans un cours CELENE, copie la page des devoirs, puis colle-la ici.|In a course on your university site, copy the assignments page, then paste it here.
 Ne clique pas ici : glisse ce bouton dans ta barre de favoris, puis utilise-le sur CELENE.|Don't click here: drag this button to your bookmarks bar, then use it on your university site.
 Rien d'urgent aujourd'hui.|Nothing urgent today.
+Téléphone et ordinateur|Phone and computer
+Retrouver mes tâches partout|Get my tasks everywhere
+C'est relié|Linked
+Retrouve tes tâches sur ton téléphone|Get your tasks on your phone
+Tes tâches se mettent à jour toutes seules sur tes appareils reliés.|Your tasks update by themselves on your linked devices.
+Retrouve les mêmes tâches sur tous tes appareils. Gratuit, sans compte ni mot de passe.|Get the same tasks on all your devices. Free, with no account and no password.
+Relier un autre appareil|Link another device
+Relier mes appareils|Link my devices
+Délier cet appareil|Unlink this device
+Effacer la copie en ligne|Delete the online copy
+Dans les deux cas, tes tâches restent sur tes appareils.|Either way, your tasks stay on your devices.
+La copie en ligne a été effacée. Tes tâches restent sur cet appareil.|The online copy was deleted. Your tasks stay on this device.
+Pas de connexion au serveur. Réessaie dans un moment.|Can't reach the server. Try again in a moment.
+Ta liste est trop grande pour être synchronisée. Supprime les vieilles tâches terminées.|Your list is too big to sync. Delete old finished tasks.
+Ce lien ne marche plus. Crée un nouveau lien sur l'autre appareil.|This link no longer works. Create a new link on the other device.
+Ce lien n'est pas complet. Copie-le à nouveau.|This link is incomplete. Copy it again.
+Tes tâches restent ici.|Your tasks stay here.
+Je prépare ton lien…|Preparing your link…
+Prends ton téléphone et ouvre l'appareil photo.|Take your phone and open the camera.
+Vise ce carré, puis touche le lien qui apparaît.|Point it at this square, then tap the link that appears.
+Sur le téléphone, touche « Relier cet appareil ».|On the phone, tap “Link this device”.
+QR code pour relier un appareil|QR code to link a device
+Tu es déjà sur ton téléphone ? Copie le lien et ouvre-le sur l'ordinateur.|Already on your phone? Copy the link and open it on your computer.
+Copier le lien|Copy the link
+Garde ce lien pour toi.|Keep this link to yourself.
+La personne qui l'a peut lire et changer tes tâches.|Anyone who has it can read and change your tasks.
+Cet appareil est déjà relié.|This device is already linked.
+Ouvre ce lien sur ton autre appareil.|Open this link on your other device.
+D'accord|OK
+Tes tâches vont arriver ici. Ensuite, chaque changement apparaîtra des deux côtés.|Your tasks will arrive here. After that, every change will show on both sides.
+Les tâches de cet appareil et celles de l'autre seront réunies. Ensuite, chaque changement apparaîtra des deux côtés.|The tasks on this device and the other one will be combined. After that, every change will show on both sides.
+Continue seulement si ce lien vient de toi.|Only continue if this link comes from you.
+Relier cet appareil|Link this device
+Je relie…|Linking…
+C'est relié. Tes tâches sont les mêmes sur tes appareils.|Linked. Your tasks are the same on your devices.
+Tout est à jour.|Everything is up to date.
+Lien copié. Envoie-le seulement à toi-même.|Link copied. Only send it to yourself.
+La copie est bloquée ici. Utilise le carré à scanner.|Copying is blocked here. Use the square to scan.
+Cet appareil est délié. Tes tâches restent ici.|This device is unlinked. Your tasks stay here.
+La copie en ligne est effacée. Tes tâches restent ici.|The online copy is deleted. Your tasks stay here.
+Tes tâches sont dans ce navigateur. Garde une copie de temps en temps, surtout de tes photos.|Your tasks are in this browser. Keep a copy from time to time, especially of your photos.
 Ta liste est de retour.|Your list is back.
 Devoirs CELENE|University homework
 Lien refusé. Copie-le à nouveau.|Link refused. Copy it again.
@@ -755,7 +796,7 @@ La photo n'est pas arrivée. Vérifie ta connexion.|The photo didn't arrive. Che
     [new RegExp(`^(\\d+) (${W})s?$`), m => n(m[1], m[2])], [/^Dans (\d+) jours?$/, m => `In ${n(m[1], 'jour')}`], [/^(\d+) jours? de retard$/, m => `${n(m[1], 'jour')} late`], [/^(Aujourd'hui|Demain) à (.+)$/, m => `${t(m[1])} at ${m[2]}`], [/^Prévue à (.+)$/, m => `Planned at ${m[1]}`], [/^pas encore faite$/, () => 'not done yet'], [/^Pas faite (?:le )?(.+)$/, m => `Not done ${m[1] === 'hier' ? 'yesterday' : 'on ' + m[1]}`],
     [/^J-(\d+)$/, m => `D-${m[1]}`], [/^(\d+) en retard$/, m => `${m[1]} late`], [/^(\d+) tâches? en cours(, rien en retard)?([.,]?)$/, m => `${n(m[1], 'tâche')} in progress${m[2] ? ', nothing late' : ''}${m[3]}`], [/^La plus proche : (.+)$/, m => `Next up: ${m[1]}`], [/^Reprise (?:le )?(.+)$/, m => `Back ${m[1] === 'demain' ? 'tomorrow' : 'on ' + m[1]}`], [/^Terminer : (.+)$/, m => `Finish: ${m[1]}`], [/^Reporter à demain : (.+)$/, m => `Move to tomorrow: ${m[1]}`], [/^Lancer le chrono : (.+)$/, m => `Start the timer: ${m[1]}`],
     [/^(Bonjour|Bonsoir) (.+)$/, m => `${m[1] === 'Bonjour' ? 'Hello' : 'Good evening'} ${m[2]}`], [/^Bienvenue,? (.+?)\. Clique sur ton nom pour changer de personnage\.$/, m => `Welcome, ${m[1]}. Click your name to change character.`], [/^Bienvenue (.+)\.$/, m => `Welcome ${m[1]}.`], [/^Mes cours, (.+)$/, m => `My classes, ${m[1]}`], [/^jusqu'à (.+)$/, m => `until ${m[1]}`], [/^Alarme : (.+)$/, m => `Alarm: ${m[1]}`], [/^alarme (.+)$/, m => `alarm ${m[1]}`],
-    [/^il y a (\d+) min$/, m => `${m[1]} min ago`], [/^il y a (\d+) h$/, m => `${m[1]} h ago`], [/^le (.+)$/, m => m[1]], [/^Connecté\. (\d+) événements? à venir(?:, lus (.+))?\.$/, m => `Connected. ${n(m[1], 'événement')} coming up${m[2] ? ', read ' + t(m[2]) : ''}.`], [/^Mes comptes \((\d+)\)$/, m => `My accounts (${m[1]})`], [/^(\d+) choses? à trier\.$/, m => `${n(m[1], 'chose')} to sort.`],
+    [/^mis à jour à l'instant$/, () => 'updated just now'], [/^mis à jour il y a (\d+) (min|h)$/, m => `updated ${m[1]} ${m[2]} ago`], [/^mis à jour (?:hier|le .+)$/, () => 'updated earlier'], [/^il y a (\d+) min$/, m => `${m[1]} min ago`], [/^il y a (\d+) h$/, m => `${m[1]} h ago`], [/^le (.+)$/, m => m[1]], [/^Connecté\. (\d+) événements? à venir(?:, lus (.+))?\.$/, m => `Connected. ${n(m[1], 'événement')} coming up${m[2] ? ', read ' + t(m[2]) : ''}.`], [/^Mes comptes \((\d+)\)$/, m => `My accounts (${m[1]})`], [/^(\d+) choses? à trier\.$/, m => `${n(m[1], 'chose')} to sort.`],
     [/^(\d+) séances? sur (\d+) jours?, (.+) en tout\.$/, m => `${n(m[1], 'séance')} over ${n(m[2], 'jour')}, ${m[3]} in total.`], [/^C'est serré : certains jours montent à (.+)\.$/, m => `It's tight: some days reach ${m[1]}.`], [/^et (\d+) de plus$/, m => `and ${m[1]} more`], [/^Nouveau plan prêt\. Le jour le plus chargé fait (.+)\.$/, m => `New plan ready. The busiest day is ${m[1]}.`], [/^(\d+) séances? en retard\. Je peux répartir le reste jusqu'à l'examen\.$/, m => `${n(m[1], 'séance')} late. I can spread the rest until the exam.`],
     [/^Ton plan est prêt\. Je te préviendrai (.+?) jours? avant\.$/, m => `Your plan is ready. I'll warn you ${m[1].replace(' et ', ' and ')} days before.`], [/^Encore (\d+) jours?(.*)$/, m => `${n(m[1], 'jour')} left${pace(m[2])}`], [/^C'est aujourd'hui(.*)$/, m => `It's today${pace(m[1])}`], [/^(\d+) sur (\d+) (.+)$/, m => `${m[1]} of ${m[2]} ${t(m[3])}`], [/^Ensuite : (.+)$/, m => `Next: ${t(m[1])}`], [/^\+(\d+) (.+?) cette semaine(.*)$/, m => `+${m[1]} ${t(m[2])} this week${fin(m[3])}`], [/^Rien de nouveau cette semaine(.*)$/, m => `Nothing new this week${fin(m[1])}`],
     [/^Mis à jour tout seul depuis Robotics Atlas, (.+)\.$/, m => `Updated by itself from Robotics Atlas, ${t(m[1])}.`], [/^Voir les (\d+) parties$/, m => `See the ${m[1]} parts`], [/^(Enlever|Ajouter) 1 : (.+)$/, m => `${m[1] === 'Ajouter' ? 'Add' : 'Remove'} 1: ${t(m[2])}`], [/^Les 8 dernières semaines : (.+)$/, m => `The last 8 weeks: ${m[1].replace('leçons', 'lessons')}`], [/^Imagine ta belle année (\d+)\. Qu'est-ce que tu veux voir arriver \?$/, m => `Imagine your beautiful ${m[1]}. What do you want to see happen?`],

@@ -1,6 +1,6 @@
 # Mon organisation
 
-Un organiseur de vie en 3D : tâches, examens, cours, planning, chrono et alarmes. Le site n'a pas de serveur : les données restent dans le navigateur de chaque personne.
+Un organiseur de vie en 3D : tâches, examens, cours, planning, chrono et alarmes. Les données restent dans le navigateur de chaque personne. Un petit serveur (`serveur/`) sert seulement aux services que la personne demande : rappels par mail, lettres, calendriers et synchronisation. La synchronisation est chiffrée de bout en bout.
 
 ## Activer Google Agenda et Gmail
 
