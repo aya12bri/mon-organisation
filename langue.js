@@ -99,6 +99,41 @@ Regarde aussi dans chaque cours.|Check each course too.
 Je ne trouve pas de devoir avec une date.|I can't find homework with a date.
 Copie toute la page « Événements à venir ».|Copy the whole “Upcoming events” page.
 Tu as déjà tous ces devoirs.|You already have all of these.
+Coller mes devoirs|Paste my homework
+Un message, une liste ou une page de CELENE|A message, a list or a page from your university site
+Mes devoirs|My homework
+Colle un message, une liste ou une page de CELENE.|Paste a message, a list or a page from your university site.
+Je trouve les travaux et les dates.|I find the work and the dates.
+Texte avec tes devoirs|Text with your homework
+Je ne trouve pas de date.|I can't find a date.
+Écris par exemple « Rapport pour vendredi ».|For example, write “Report for Friday”.
+Décoche ce que tu ne veux pas.|Untick what you don't want.
+Tu as déjà tous ces devoirs dans ta liste.|You already have all of these in your list.
+Rien de nouveau à rendre.|Nothing new to hand in.
+Ignorer ce cours|Ignore this course
+Tout remettre|Bring them all back
+Coller un autre texte|Paste another text
+À faire maintenant|Do this now
+Pour bien démarrer|To get started
+Qu'est-ce que tu as à faire ?|What do you have to do?
+Colle tes devoirs d'un coup, ou écris ta première tâche.|Paste all your homework at once, or write your first task.
+C'est pour aujourd'hui|It's for today
+C'est pour demain|It's for tomorrow
+C'est fait|Done
+Prochaines dates|Next dates
+Découvrir le site|Discover the site
+Sur ordinateur : le bouton magique|On a computer: the magic button
+Affiche la barre des favoris avec Ctrl + Maj + B.|Show the bookmarks bar with Ctrl + Shift + B.
+Glisse ce bouton dans la barre :|Drag this button into the bar:
+Mes devoirs CELENE|My homework
+Ouvre CELENE|Open your Moodle site
+, connecte-toi, puis clique sur ce favori.|, sign in, then click this bookmark.
+Il regarde les devoirs de tous tes cours et laisse de côté ce que tu as déjà remis.|It checks the homework of all your courses and leaves out what you already handed in.
+Il ne fait que lire, et ton mot de passe reste dans CELENE.|It only reads, and your password stays on your university site.
+Sur téléphone : copier et coller|On a phone: copy and paste
+Dans un cours CELENE, copie la page des devoirs, puis colle-la ici.|In a course on your university site, copy the assignments page, then paste it here.
+Ne clique pas ici : glisse ce bouton dans ta barre de favoris, puis utilise-le sur CELENE.|Don't click here: drag this button to your bookmarks bar, then use it on your university site.
+Rien d'urgent aujourd'hui.|Nothing urgent today.
 Ta liste est de retour.|Your list is back.
 Devoirs CELENE|University homework
 Lien refusé. Copie-le à nouveau.|Link refused. Copy it again.
@@ -716,7 +751,7 @@ Photo accrochée.|Photo added.
 La photo n'est pas arrivée. Vérifie ta connexion.|The photo didn't arrive. Check your connection.
 `);
   const N = { tâche: 'task', étape: 'step', jour: 'day', chose: 'thing', séance: 'session', événement: 'event', proposition: 'suggestion', chapitre: 'chapter', date: 'date', mail: 'email', partie: 'part', 'nouvelle chose': 'new thing' }, n = (k, w) => k + ' ' + (N[w] || w) + (+k > 1 || +k === 0 ? 's' : ''), W = 'tâche|étape|jour|chose|séance|événement|proposition|chapitre|date|mail|partie';
-  const R = [[/^(\d+) événements?, lu (.+)$/, m => `${n(m[1], 'événement')}, read ${t(m[2])}`], [/^(\d+) choses? à trier juste en dessous\.$/, m => `${n(m[1], 'chose')} to sort just below.`], [/^(\d+) choses? dans ta liste\.$/, m => `${n(m[1], 'chose')} in your list.`], [/^Arrive le (.+)$/, m => `Arrives on ${m[1]}`], [/^Rendez-vous le (.+)\.$/, m => `See you on ${m[1]}.`], [/^(.+) à (\d.*)$/, m => `${m[1]} at ${m[2]}`], [/^Réalisé le (.+)$/, m => `Came true on ${m[1]}`], [/^C'était pour le (.+)$/, m => `It was for ${m[1]}`], [/^Avant le (.+)$/, m => `Before ${m[1]}`], [/^(\d+) fleurs ouvertes sur (\d+)$/, m => `${m[1]} flowers open out of ${m[2]}`], [/^(\d+) sur (\d+) choses? faites? aujourd'hui$/, m => `${m[1]} of ${m[2]} done today`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^(\d+) sur (\d+) étapes?(?:\. Ensuite : (.+))?$/, m => `${m[1]} of ${n(m[2], 'étape')}${m[3] ? '. Next: ' + m[3] : ''}`],
+  const R = [[/^Il reste (\d+) jours?$/, m => m[1] === '1' ? '1 day left' : m[1] + ' days left'], [/^En retard de (\d+) jours?$/, m => m[1] === '1' ? '1 day late' : m[1] + ' days late'], [/^Ajouter à ma liste \((\d+)\)$/, m => `Add to my list (${m[1]})`], [/^(\d+) (?:travail|travaux) déjà remis, laissés? de côté\.$/, m => m[1] + ' already handed in, left out.'], [/^(\d+) cours ignorés?\.$/, m => m[1] + (m[1] === '1' ? ' course' : ' courses') + ' ignored.'], [/^(\d+) événements?, lu (.+)$/, m => `${n(m[1], 'événement')}, read ${t(m[2])}`], [/^(\d+) choses? à trier juste en dessous\.$/, m => `${n(m[1], 'chose')} to sort just below.`], [/^(\d+) choses? dans ta liste\.$/, m => `${n(m[1], 'chose')} in your list.`], [/^Arrive le (.+)$/, m => `Arrives on ${m[1]}`], [/^Rendez-vous le (.+)\.$/, m => `See you on ${m[1]}.`], [/^(.+) à (\d.*)$/, m => `${m[1]} at ${m[2]}`], [/^Réalisé le (.+)$/, m => `Came true on ${m[1]}`], [/^C'était pour le (.+)$/, m => `It was for ${m[1]}`], [/^Avant le (.+)$/, m => `Before ${m[1]}`], [/^(\d+) fleurs ouvertes sur (\d+)$/, m => `${m[1]} flowers open out of ${m[2]}`], [/^(\d+) sur (\d+) choses? faites? aujourd'hui$/, m => `${m[1]} of ${m[2]} done today`], [/^(\d+) sur (\d+)$/, m => `${m[1]} of ${m[2]}`], [/^(\d+) sur (\d+) étapes?(?:\. Ensuite : (.+))?$/, m => `${m[1]} of ${n(m[2], 'étape')}${m[3] ? '. Next: ' + m[3] : ''}`],
     [new RegExp(`^(\\d+) (${W})s?$`), m => n(m[1], m[2])], [/^Dans (\d+) jours?$/, m => `In ${n(m[1], 'jour')}`], [/^(\d+) jours? de retard$/, m => `${n(m[1], 'jour')} late`], [/^(Aujourd'hui|Demain) à (.+)$/, m => `${t(m[1])} at ${m[2]}`], [/^Prévue à (.+)$/, m => `Planned at ${m[1]}`], [/^pas encore faite$/, () => 'not done yet'], [/^Pas faite (?:le )?(.+)$/, m => `Not done ${m[1] === 'hier' ? 'yesterday' : 'on ' + m[1]}`],
     [/^J-(\d+)$/, m => `D-${m[1]}`], [/^(\d+) en retard$/, m => `${m[1]} late`], [/^(\d+) tâches? en cours(, rien en retard)?([.,]?)$/, m => `${n(m[1], 'tâche')} in progress${m[2] ? ', nothing late' : ''}${m[3]}`], [/^La plus proche : (.+)$/, m => `Next up: ${m[1]}`], [/^Reprise (?:le )?(.+)$/, m => `Back ${m[1] === 'demain' ? 'tomorrow' : 'on ' + m[1]}`], [/^Terminer : (.+)$/, m => `Finish: ${m[1]}`], [/^Reporter à demain : (.+)$/, m => `Move to tomorrow: ${m[1]}`], [/^Lancer le chrono : (.+)$/, m => `Start the timer: ${m[1]}`],
     [/^(Bonjour|Bonsoir) (.+)$/, m => `${m[1] === 'Bonjour' ? 'Hello' : 'Good evening'} ${m[2]}`], [/^Bienvenue,? (.+?)\. Clique sur ton nom pour changer de personnage\.$/, m => `Welcome, ${m[1]}. Click your name to change character.`], [/^Bienvenue (.+)\.$/, m => `Welcome ${m[1]}.`], [/^Mes cours, (.+)$/, m => `My classes, ${m[1]}`], [/^jusqu'à (.+)$/, m => `until ${m[1]}`], [/^Alarme : (.+)$/, m => `Alarm: ${m[1]}`], [/^alarme (.+)$/, m => `alarm ${m[1]}`],
